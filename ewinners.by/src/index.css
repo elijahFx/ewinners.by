@@ -5,12 +5,20 @@ body { margin: 0px; min-width: 320px; overflow-x: clip; background: radial-gradi
 html, body, #root { max-width: 100%; }
 body:has(.call-center-shell) { background: rgb(6, 25, 51); }
 html:has(.hr-shell), body:has(.hr-shell), html:has(.target-shell), body:has(.target-shell) { background: rgb(6, 25, 51); }
+/* Тёмные страницы (главная, вход, восстановление пароля): фон документа тоже
+   тёмный. Иначе на коротких страницах под оболочкой просвечивал белый body —
+   та самая белая полоса внизу экрана. */
+html:has(.home-shell), body:has(.home-shell) { background: rgb(5, 13, 25); }
 a { color: inherit; text-decoration: none; }
 .nowrap { white-space: nowrap; word-break: keep-all; hyphens: none; }
 button, input, textarea { font: inherit; }
 .site-shell { width: min(1440px, 100%); margin: 0px auto; overflow-x: clip; }
 img { max-width: 100%; }
-.home-shell { display: flow-root; width: 100%; max-width: none; overflow-x: clip; background: rgb(5, 13, 25); }
+.home-shell { display: flow-root; width: 100%; max-width: none; overflow-x: clip; background: rgb(5, 13, 25); min-height: 100vh; min-height: 100dvh; }
+/* Страницы входа/восстановления короче экрана: прижимаем подвал к низу и
+   растягиваем main, чтобы тёмный фон закрывал вьюпорт целиком. */
+.account-shell { display: flex; flex-direction: column; }
+.account-shell > main { flex: 1 0 auto; }
 .header { position: fixed; top: 0px; left: 50%; transform: translate(-50%); z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 18px; width: min(1320px, 100% - 32px); margin: 16px auto 0px; padding: 12px 14px; border: 1px solid rgba(213, 220, 235, 0.8); border-radius: 999px; background: rgba(255, 255, 255, 0.88); box-shadow: rgba(8, 3, 49, 0.06) 0px 16px 40px; backdrop-filter: blur(18px); }
 .home-shell .header { width: min(1320px, 100% - 32px); margin-top: 16px; padding: 12px 14px; color: var(--white); border: 1px solid rgba(154, 211, 255, 0.18); border-radius: 999px; background: rgba(3, 12, 33, 0.76); box-shadow: rgba(255, 255, 255, 0.1) 0px 1px inset, rgba(0, 6, 20, 0.34) 0px 18px 46px; backdrop-filter: blur(22px) saturate(145%); }
 .home-shell .header .logo, .home-shell .header .nav, .home-shell .header .phone-link { color: rgba(255, 255, 255, 0.92); }
