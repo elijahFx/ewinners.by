@@ -617,6 +617,27 @@ export function normalizeMtbankMovement(raw, index = 0) {
   };
 }
 
+/**
+ * Оставляет только движения внутри выбранного периода (включительно).
+ *
+ * MTBank нередко отдаёт шире запрошенного окна: по value date, с запасом по
+ * времени или с операциями соседних суток. В интерфейсе показывается
+ * booking-дата, поэтому период ограничиваем именно по ней — иначе в таблице
+ * «за 09.11–10.11» появляются операции за 08.11 или 11.11.
+ */
+export function filterMovementsByPeriod(movements, from, to) {
+  const start = String(from || '').slice(0, 10);
+  const end = String(to || '').slice(0, 10);
+  if (!start || !end) return [...(movements || [])];
+  return (movements || []).filter((m) => {
+    const day = m?.date ? String(m.date).slice(0, 10) : '';
+    // Без даты отнести движение к периоду нельзя. Оставляем такую строку,
+    // чтобы не потерять операцию из-за неожиданного формата ответа банка.
+    if (!day) return true;
+    return day >= start && day <= end;
+  });
+}
+
 function extractTransactions(payload) {
   if (!payload) return [];
   if (Array.isArray(payload)) return payload;
@@ -681,8 +702,12 @@ async function fetchViaTransactions(accountId, from, to, consentId = null) {
   //   POST /accounts/{id}/transactions          -> { data: { transaction: { transactionListId } } }
   //   GET  /accounts/{id}/transactions/{listId} -> { data: { transaction: [...] }, meta: {...} }
   // The result is paginated (meta.totalPages / meta.totalEntries).
-  const fromIso = dayjs(from).startOf('day').format('YYYY-MM-DDTHH:mm:ssZ');
-  const toIso = dayjs(to).endOf('day').format('YYYY-MM-DDTHH:mm:ssZ');
+  // Банк живёт в минском поясе, а Node на VPS может работать в UTC: собирая
+  // границы из локального пояса процесса, получали сдвиг на 3 часа — терялись
+  // операции начала первого дня и подтягивались чужие на стыке суток.
+  // Смещение задаём явно (+03:00), чтобы период был минским календарным.
+  const fromIso = `${String(from || '').slice(0, 10)}T00:00:00+03:00`;
+  const toIso = `${String(to || '').slice(0, 10)}T23:59:59+03:00`;
 
   const create = await mtbankRequestRetry({
     method: 'POST',
@@ -961,7 +986,11 @@ export async function fetchMtbankStatement({ from, to, refresh = false, iban } =
     throw txsResult.reason;
   }
 
-  const movements = rawTxs.map((row, i) => normalizeMtbankMovement(row, i));
+  const movements = filterMovementsByPeriod(
+    rawTxs.map((row, i) => normalizeMtbankMovement(row, i)),
+    dateFrom,
+    dateTo,
+  );
   const result = {
     configured: true,
     ready: true,
@@ -1037,6 +1066,15 @@ export function amountsMatch(a, b, tolerance = 0.01) {
  * обороты отдельно по каждому.
  */
 export async function fetchAllAccountsStatement({ from, to, refresh = false } = {}) {
+  // Период приводим к «YYYY-MM-DD» один раз: дальше он идёт в банк, в фильтр
+  // движений и в ответ. Иначе запрос за 09.11–10.11 мог вернуть шире.
+  const dateFrom = String(from || '').slice(0, 10);
+  const dateTo = String(to || '').slice(0, 10);
+  // Период необязателен: /banking/accounts запрашивает только счета и остатки.
+  // Раньше в банк уходили пустые даты, запрос падал и список счетов пропадал
+  // вместе с подсказкой «счёт не подключён к согласию».
+  const hasPeriod = Boolean(dateFrom && dateTo);
+
   const accounts = await listAccounts();
   if (!accounts.length) {
     throw new Error('MTBank: согласие не даёт доступа ни к одному счёту. Авторизуйте счета в кабинете MTBank.');
@@ -1050,12 +1088,9 @@ export async function fetchAllAccountsStatement({ from, to, refresh = false } = 
       try {
         const [balanceResult, txsResult] = await Promise.allSettled([
           fetchAccountBalance(account.id, account.consentId),
-          fetchViaTransactions(
-            account.id,
-            String(from).slice(0, 10),
-            String(to).slice(0, 10),
-            account.consentId,
-          ),
+          hasPeriod
+            ? fetchViaTransactions(account.id, dateFrom, dateTo, account.consentId)
+            : Promise.resolve([]),
         ]);
 
         const balance =
@@ -1066,16 +1101,23 @@ export async function fetchAllAccountsStatement({ from, to, refresh = false } = 
         let rows = [];
         if (txsResult.status === 'fulfilled') {
           rows = txsResult.value || [];
-        } else {
+        } else if (hasPeriod) {
           // Резервный путь через асинхронные выписки
-          rows = (await fetchViaStatements(account.id, from, to, account.consentId)) || [];
+          rows = (await fetchViaStatements(account.id, dateFrom, dateTo, account.consentId)) || [];
         }
 
-        const mapped = rows.map((row, i) => ({
-          ...normalizeMtbankMovement(row, i),
-          accountIban: account.iban,
-          accountName: account.name || null,
-        }));
+        // Только выбранный период: банк может вернуть операции соседних дат.
+        const mapped = hasPeriod
+          ? filterMovementsByPeriod(
+              rows.map((row, i) => ({
+                ...normalizeMtbankMovement(row, i),
+                accountIban: account.iban,
+                accountName: account.name || null,
+              })),
+              dateFrom,
+              dateTo,
+            )
+          : [];
 
         const income = mapped
           .filter((m) => m.direction === 'income')
@@ -1114,6 +1156,6 @@ export async function fetchAllAccountsStatement({ from, to, refresh = false } = 
     accounts: results,
     movements,
     fetchedAt: new Date().toISOString(),
-    period: { from, to },
+    period: hasPeriod ? { from: dateFrom, to: dateTo } : null,
   };
 }
