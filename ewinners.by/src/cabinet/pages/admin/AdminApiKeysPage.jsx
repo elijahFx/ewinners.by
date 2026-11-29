@@ -1,21 +1,25 @@
 import { useEffect, useState } from 'react'
 import { Copy, KeyRound, RefreshCw } from 'lucide-react'
 import { api } from '../../api'
+import { DIRECTIONS, useDirection } from '../../DirectionContext'
 import { statusLabel } from '../../statusLabels'
 
 export default function AdminApiKeysPage() {
+  const { direction } = useDirection()
+  const directionLabel = DIRECTIONS.find((d) => d.code === direction)?.label || 'КЦ'
   const [items, setItems] = useState([])
   const [busyId, setBusyId] = useState(null)
   const [revealed, setRevealed] = useState({})
 
   async function load() {
-    const data = await api('/api/admin/api-keys')
-    setItems(data.items)
+    const data = await api(`/api/admin/api-keys?direction=${encodeURIComponent(direction)}`)
+    setItems(data.items || [])
   }
 
+  // Ключи показываем только по клиентам выбранного направления.
   useEffect(() => {
     load().catch((e) => alert(e.message))
-  }, [])
+  }, [direction])
 
   async function regenerate(companyId, name) {
     const ok = window.confirm(
@@ -48,9 +52,11 @@ export default function AdminApiKeysPage() {
   return (
     <div className="space-y-5 text-[#f3f8ff]">
       <div>
-        <h1 className="m-0 text-[28px] font-bold leading-tight text-white">API-ключи CRM</h1>
+        <h1 className="m-0 text-[28px] font-bold leading-tight text-white">
+          API-ключи CRM · {directionLabel}
+        </h1>
         <p className="mt-1 text-sm text-[#9db8d4]">
-          Ключи всех компаний. Клиент генерирует свой в разделе «Интеграция CRM».
+          Ключи компаний выбранного направления. Клиент генерирует свой в разделе «Интеграция CRM».
         </p>
       </div>
 

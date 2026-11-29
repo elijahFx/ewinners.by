@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../api'
+import { useDirection } from '../../DirectionContext'
 import { categoryLabel } from '../../statusLabels'
 import Skeleton from '../../ui/Skeleton'
 import useLiveBalance from '../../useLiveBalance'
@@ -37,6 +38,7 @@ const fieldClass =
   'mt-1.5 h-10 w-full rounded-lg border border-transparent bg-white/[0.06] px-3 text-sm font-medium text-[#f3f8ff] outline-none focus:bg-white/[0.09] focus:ring-2 focus:ring-[#4ea8ff]/35'
 
 export default function AdminWriteOffsPage() {
+  const { direction } = useDirection()
   const [companies, setCompanies] = useState([])
   const [filters, setFilters] = useState({
     from: monthStart(),
@@ -62,6 +64,7 @@ export default function AdminWriteOffsPage() {
 
   const query = useMemo(() => {
     const p = new URLSearchParams()
+    p.set('direction', direction)
     // Пусто — показываем всё: и списания, и зачисления.
     if (filters.type) p.set('type', filters.type)
     if (filters.source) p.set('source', filters.source)
@@ -71,13 +74,18 @@ export default function AdminWriteOffsPage() {
     if (debouncedQ) p.set('q', debouncedQ)
     p.set('limit', '1000')
     return p.toString()
-  }, [filters.type, filters.source, filters.from, filters.to, filters.companyId, debouncedQ])
+  }, [direction, filters.type, filters.source, filters.from, filters.to, filters.companyId, debouncedQ])
 
   useEffect(() => {
-    api('/api/admin/companies')
+    api(`/api/admin/companies?direction=${encodeURIComponent(direction)}`)
       .then((d) => setCompanies(d.items || []))
       .catch(() => {})
-  }, [])
+  }, [direction])
+
+  // В другом направлении выбранного клиента может не быть.
+  useEffect(() => {
+    setFilters((prev) => ({ ...prev, companyId: '' }))
+  }, [direction])
 
   useEffect(() => {
     let cancelled = false

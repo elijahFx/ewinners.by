@@ -103,19 +103,11 @@ export default function CabinetLayout() {
       navigate('/cabinet/admin/direction/hr')
       return
     }
+    // На рабочем месте направление меняет и адрес страницы: /direction/:code.
+    // Остальные разделы админки остаются открытыми и сами перечитывают данные
+    // под новое направление — уводить с них больше не нужно.
     const path = location.pathname.replace(/\/+$/, '') || '/'
-    const onWorkspace = path.startsWith('/cabinet/admin/direction/')
-    // В HR/Digital остаются только обзор, рабочее место, банкинг и клиенты.
-    // Если открыта «глобальная» страница (почта, пользователи, счета…),
-    // переключаем на рабочее место, чтобы не остаться на скрытом разделе.
-    const scopedPage = [
-      '/cabinet/admin',
-      '/cabinet/admin/banking',
-      '/cabinet/admin/companies',
-    ].includes(path)
-    if (onWorkspace) {
-      navigate(`/cabinet/admin/direction/${code}`)
-    } else if (code !== 'kc' && !scopedPage) {
+    if (path.startsWith('/cabinet/admin/direction/')) {
       navigate(`/cabinet/admin/direction/${code}`)
     }
   }
@@ -203,22 +195,16 @@ export default function CabinetLayout() {
       : []),
   ]
 
-  // В HR/Digital не показываем глобальные разделы КЦ: остаются только
-  // обзор, рабочее место, банкинг и клиенты этого направления.
-  const directionScopedLinks = [
-    { to: '/cabinet/admin', end: true, label: 'Админ-обзор', icon: Shield },
-    { to: `/cabinet/admin/direction/${direction}`, label: 'Рабочее место', icon: Building2 },
-    { to: '/cabinet/admin/banking', label: 'Банкинг', icon: Landmark },
-    { to: '/cabinet/admin/companies', label: 'Клиенты', icon: Building2 },
-  ]
-
   // HR-сотруднику нужен только его рабочий стол: ни клиентов, ни других
   // направлений, чтобы не путаться с КЦ.
   const hrLinks = [
     { to: '/cabinet/admin/direction/hr', label: 'Рабочее место', icon: Building2 },
   ]
 
-  // Сотрудник направления видит только своё рабочее место
+  // В HR/Digital раньше скрывали глобальные разделы КЦ. Теперь админ-панель
+  // одна, но каждый раздел показывает данные выбранного направления.
+  const links = isHr ? hrLinks : isStaff ? adminLinks : clientLinks
+
   // Счётчик непрочитанных писем для бейджа в меню
   useEffect(() => {
     if (!user || !['admin', 'accountant'].includes(user.role)) return
@@ -237,14 +223,6 @@ export default function CabinetLayout() {
       clearInterval(timer)
     }
   }, [user])
-
-  const links = isHr
-    ? hrLinks
-    : isStaff
-      ? effectiveDirection === 'kc'
-        ? adminLinks
-        : directionScopedLinks
-      : clientLinks
 
   function doLogout() {
     logout()

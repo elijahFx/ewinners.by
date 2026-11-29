@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../api'
+import { DIRECTIONS, useDirection } from '../../DirectionContext'
 import { statusLabel } from '../../statusLabels'
 
 const emptyForm = { companyId: '', name: '', description: '' }
@@ -12,6 +13,8 @@ const TOVARKA_PRESET = {
 }
 
 export default function AdminProjectsPage() {
+  const { direction } = useDirection()
+  const directionLabel = DIRECTIONS.find((d) => d.code === direction)?.label || 'КЦ'
   const [items, setItems] = useState([])
   const [companies, setCompanies] = useState([])
   const [form, setForm] = useState(emptyForm)
@@ -26,16 +29,19 @@ export default function AdminProjectsPage() {
 
   async function load() {
     const [projects, comps] = await Promise.all([
-      api('/api/admin/projects'),
-      api('/api/admin/companies'),
+      api(`/api/admin/projects?direction=${encodeURIComponent(direction)}`),
+      api(`/api/admin/companies?direction=${encodeURIComponent(direction)}`),
     ])
-    setItems(projects.items)
-    setCompanies(comps.items)
+    setItems(projects.items || [])
+    setCompanies(comps.items || [])
   }
 
+  // Проекты и клиенты — только выбранного направления.
   useEffect(() => {
+    setForm(emptyForm)
+    setSelected(null)
     load().catch((e) => alert(e.message))
-  }, [])
+  }, [direction])
 
   async function openTariffs(project) {
     setSelected(project)
@@ -123,7 +129,7 @@ export default function AdminProjectsPage() {
     <>
       <div className="cab-page-head">
         <div>
-          <h1>Проекты</h1>
+          <h1>Проекты · {directionLabel}</h1>
           <p>
             Подключение проектов к клиентским компаниям. У каждого проекта — свой прайс на услуги,
             списание идёт по нему.

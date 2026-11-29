@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Download, Eye, FileText } from 'lucide-react'
 import { api, apiDownload, apiOpen } from '../../api'
+import { useDirection } from '../../DirectionContext'
 import { statusLabel } from '../../statusLabels'
 import Button from '../../ui/Button'
 import SearchField from '../../ui/SearchField'
@@ -45,6 +46,7 @@ const fieldClass =
   'cab-select mt-1.5 h-10 w-full rounded-lg border border-[#2a5f8f] bg-[#0c2344] px-3 text-sm font-medium text-[#f3f8ff] outline-none focus:ring-2 focus:ring-[#4ea8ff]/35'
 
 export default function AdminDocumentsPage() {
+  const { direction } = useDirection()
   const [items, setItems] = useState([])
   const [companies, setCompanies] = useState([])
   const [type, setType] = useState('')
@@ -57,13 +59,20 @@ export default function AdminDocumentsPage() {
 
   const queryString = useMemo(() => {
     const p = new URLSearchParams()
+    p.set('direction', direction)
     if (type) p.set('type', type)
     if (companyId) p.set('companyId', companyId)
     if (q.trim()) p.set('q', q.trim())
     if (from) p.set('from', from)
     if (to) p.set('to', to)
     return p.toString()
-  }, [type, companyId, q, from, to])
+  }, [direction, type, companyId, q, from, to])
+
+  // При смене направления фильтр по клиенту сбрасываем: в другом направлении
+  // этого клиента может не быть.
+  useEffect(() => {
+    setCompanyId('')
+  }, [direction])
 
   async function load() {
     setLoading(true)
@@ -71,7 +80,7 @@ export default function AdminDocumentsPage() {
     try {
       const [docs, comps] = await Promise.all([
         api(`/api/admin/documents${queryString ? `?${queryString}` : ''}`),
-        api('/api/admin/companies'),
+        api(`/api/admin/companies?direction=${encodeURIComponent(direction)}`),
       ])
       setItems(docs.items || [])
       setCompanies(comps.items || [])

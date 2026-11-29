@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../api'
 import { DIRECTIONS, useDirection } from '../../DirectionContext'
 import { statusLabel } from '../../statusLabels'
 import useLiveBalance from '../../useLiveBalance'
 import SearchField from '../../ui/SearchField'
+import useHorizontalWheel from '../../ui/useHorizontalWheel'
 import EditCompanyModal from './EditCompanyModal'
 
 const empty = {
@@ -106,6 +107,11 @@ export default function AdminCompaniesPage({ readOnly = false }) {
   const [filters, setFilters] = useState({ q: '', status: '', buyout: '', price: '' })
   const [savingBuyout, setSavingBuyout] = useState(0)
   const [buyoutError, setBuyoutError] = useState('')
+
+  // Колонок много: колесо мыши над таблицей прокручивает её влево-вправо,
+  // чтобы не искать нижний скроллбар.
+  const tableWrapRef = useRef(null)
+  useHorizontalWheel(tableWrapRef)
 
   // Поиск и фильтры считаем на клиенте: список клиентов небольшой,
   // так фильтр срабатывает мгновенно и не гоняет лишние запросы.
@@ -486,7 +492,7 @@ export default function AdminCompaniesPage({ readOnly = false }) {
             </span>
           </div>
 
-          <div className="cab-table-wrap">
+          <div className="cab-table-wrap" ref={tableWrapRef}>
             {buyoutError ? (
               <div className="cab-alert" style={{ marginBottom: 10 }}>{buyoutError}</div>
             ) : null}

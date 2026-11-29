@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../api'
+import { DIRECTIONS, useDirection } from '../../DirectionContext'
 import { statusLabel } from '../../statusLabels'
 
 const emptyForm = {
@@ -13,6 +14,8 @@ const emptyForm = {
 }
 
 export default function AdminTariffsPage() {
+  const { direction } = useDirection()
+  const directionLabel = DIRECTIONS.find((d) => d.code === direction)?.label || 'КЦ'
   const [items, setItems] = useState([])
   const [companies, setCompanies] = useState([])
   const [services, setServices] = useState([])
@@ -27,12 +30,14 @@ export default function AdminTariffsPage() {
     [projects, form.companyId],
   )
 
+  const directionQuery = `direction=${encodeURIComponent(direction)}`
+
   async function load() {
     const [tariffs, comps, svcs, projs] = await Promise.all([
-      api('/api/admin/tariffs'),
-      api('/api/admin/companies'),
+      api(`/api/admin/tariffs?${directionQuery}`),
+      api(`/api/admin/companies?${directionQuery}`),
       api('/api/admin/services'),
-      api('/api/admin/projects'),
+      api(`/api/admin/projects?${directionQuery}`),
     ])
     setItems(tariffs.items || [])
     setCompanies(comps.items || [])
@@ -40,9 +45,11 @@ export default function AdminTariffsPage() {
     setProjects(projs.items || [])
   }
 
+  // Клиенты и проекты — только выбранного направления.
   useEffect(() => {
+    setForm(emptyForm)
     load().catch((e) => setError(e.message))
-  }, [])
+  }, [direction])
 
   async function onSubmit(e) {
     e.preventDefault()
@@ -84,7 +91,7 @@ export default function AdminTariffsPage() {
     <>
       <div className="cab-page-head">
         <div>
-          <h1>Тарифы</h1>
+          <h1>Тарифы · {directionLabel}</h1>
           <p>Создайте индивидуальный тариф и назначьте его организации клиента.</p>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Building2, Copy, KeyRound, Plus, Trash2, X } from 'lucide-react'
 import { api, mediaUrl } from '../../api'
+import { DIRECTIONS, useDirection } from '../../DirectionContext'
 import { statusLabel } from '../../statusLabels'
 import AvatarEditorModal from '../../ui/AvatarEditorModal'
 
@@ -164,6 +165,8 @@ function ResizableTh({ label, colKey, widthPx, onResizeStart }) {
 }
 
 export default function AdminUsersPage() {
+  const { direction } = useDirection()
+  const directionLabel = DIRECTIONS.find((d) => d.code === direction)?.label || 'КЦ'
   const [items, setItems] = useState([])
   const [companies, setCompanies] = useState([])
   const [form, setForm] = useState(emptyForm)
@@ -206,12 +209,12 @@ export default function AdminUsersPage() {
 
   useEffect(() => {
     load().catch((e) => alert(e.message))
-  }, [])
+  }, [direction])
 
   async function load() {
     const [users, comps] = await Promise.all([
-      api('/api/admin/users'),
-      api('/api/admin/companies'),
+      api(`/api/admin/users?direction=${encodeURIComponent(direction)}`),
+      api(`/api/admin/companies?direction=${encodeURIComponent(direction)}`),
     ])
     setItems(users.items)
     setCompanies(comps.items)
@@ -412,9 +415,11 @@ export default function AdminUsersPage() {
     <div className="space-y-5 text-[#f3f8ff]" style={{ minWidth: 0, maxWidth: '100%' }}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="m-0 text-[28px] font-bold leading-tight text-white">Пользователи</h1>
+          <h1 className="m-0 text-[28px] font-bold leading-tight text-white">
+            Пользователи · {directionLabel}
+          </h1>
           <p className="mt-1 text-sm text-[#9db8d4]">
-            Клик по ячейке — правка. Таблицу можно прокручивать вправо, если не хватает ширины.
+            Клиенты выбранного направления и все сотрудники. Клик по ячейке — правка.
           </p>
         </div>
         <button

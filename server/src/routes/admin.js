@@ -63,6 +63,19 @@ function bankPaymentDateExpr() {
   return 'COALESCE(bp.operation_date, DATE(bp.imported_at))';
 }
 
+const DIRECTIONS = ['hr', 'digital', 'kc'];
+
+/**
+ * Направление из query-строки: hr | digital | kc.
+ *
+ * Без параметра возвращаем null — тогда раздел показывает данные всех
+ * направлений (старое поведение для бухгалтерских выгрузок).
+ */
+function queryDirection(req) {
+  const value = String(req.query.direction || '').toLowerCase();
+  return DIRECTIONS.includes(value) ? value : null;
+}
+
 function buildBankPaymentsFilter(req) {
   const params = {};
   let where = ' WHERE 1=1';
@@ -102,21 +115,40 @@ const router = Router();
 router.use(authRequired, requireRoles('admin', 'accountant'));
 const adminAvatarUpload = createAvatarUpload((req) => req.params.id);
 
-router.get('/overview', async (_req, res) => {
+router.get('/overview', async (req, res) => {
   try {
-    const [companies] = await query('SELECT COUNT(*) AS c FROM companies');
+    // Админ-обзор живёт в выбранном направлении: KPI, балансы и последние
+    // операции относятся только к клиентам этого направления.
+    const direction = queryDirection(req);
+    const params = {};
+    let companyWhere = 'WHERE 1=1';
+    if (direction) {
+      companyWhere += ' AND direction = :direction';
+      params.direction = direction;
+    }
+    const [companies] = await query(
+      `SELECT COUNT(*) AS c FROM companies ${companyWhere}`,
+      params,
+    );
     const [users] = await query('SELECT COUNT(*) AS c FROM users');
     const [low] = await query(
-      `SELECT COUNT(*) AS c FROM companies WHERE balance <= notify_threshold`,
+      `SELECT COUNT(*) AS c FROM companies ${companyWhere} AND balance <= notify_threshold`,
+      params,
     );
-    const [balances] = await query('SELECT COALESCE(SUM(balance),0) AS total FROM companies');
+    const [balances] = await query(
+      `SELECT COALESCE(SUM(balance),0) AS total FROM companies ${companyWhere}`,
+      params,
+    );
     const recentTx = await query(
       `SELECT t.*, c.name AS company_name
        FROM transactions t
        JOIN companies c ON c.id = t.company_id
+       ${direction ? 'WHERE c.direction = :direction' : ''}
        ORDER BY t.created_at DESC LIMIT 20`,
+      params,
     );
     res.json({
+      direction,
       companies: Number(companies.c),
       users: Number(users.c),
       lowBalanceCompanies: Number(low.c),
@@ -514,7 +546,11 @@ router.delete('/companies/:id', requireRoles('admin'), async (req, res) => {
   }
 });
 
-router.get('/users', async (_req, res) => {
+router.get('/users', async (req, res) => {
+  // Клиенты показываются в разрезе направления, сотрудники — всегда: они не
+  // привязаны к направлению и без них список был бы пустым в HR/Digital.
+  const direction = queryDirection(req);
+  const params = {};
   const rows = await query(
     `SELECT u.id, u.email, u.phone, u.full_name, u.avatar_url, u.role, u.status, u.company_id, u.created_at,
             c.name AS company_name,
@@ -523,7 +559,19 @@ router.get('/users', async (_req, res) => {
             ) AS companies_count
      FROM users u
      LEFT JOIN companies c ON c.id = u.company_id
+     ${
+       direction
+         ? `WHERE u.role <> 'client'
+              OR c.direction = :direction
+              OR EXISTS (
+                SELECT 1 FROM user_companies uc
+                JOIN companies cc ON cc.id = uc.company_id
+                WHERE uc.user_id = u.id AND cc.direction = :direction
+              )`
+         : ''
+     }
      ORDER BY u.id DESC`,
+    direction ? { direction } : params,
   );
   res.json({ items: rows });
 });
@@ -903,6 +951,11 @@ router.get('/projects', async (req, res) => {
     sql += ' AND p.company_id = :company_id';
     params.company_id = Number(req.query.companyId);
   }
+  const direction = queryDirection(req);
+  if (direction) {
+    sql += ' AND c.direction = :direction';
+    params.direction = direction;
+  }
   sql += ' ORDER BY p.id DESC';
   const rows = await query(sql, params);
   res.json({ items: rows });
@@ -1063,10 +1116,21 @@ router.get('/tariffs', async (req, res) => {
              FROM tariffs t
              JOIN services s ON s.id = t.service_id
              LEFT JOIN companies c ON c.id = t.company_id
-             LEFT JOIN projects p ON p.id = t.project_id WHERE 1=1`;
+             LEFT JOIN projects p ON p.id = t.project_id
+             LEFT JOIN companies pc ON pc.id = p.company_id WHERE 1=1`;
   if (req.query.companyId) {
     sql += ' AND (t.company_id = :company_id OR t.company_id IS NULL)';
     params.company_id = Number(req.query.companyId);
+  }
+  // Тариф клиента или проекта его направления. Общие тарифы (без клиента и
+  // проекта) показываем в любом направлении — они действуют на всех.
+  const direction = queryDirection(req);
+  if (direction) {
+    sql += ` AND (
+      c.direction = :direction OR pc.direction = :direction
+      OR (t.company_id IS NULL AND t.project_id IS NULL)
+    )`;
+    params.direction = direction;
   }
   sql += ' ORDER BY t.id DESC';
   const rows = await query(sql, params);
@@ -1692,6 +1756,11 @@ router.get('/documents', async (req, res) => {
       sql += ' AND d.company_id = :company_id';
       params.company_id = Number(req.query.companyId);
     }
+    const direction = queryDirection(req);
+    if (direction) {
+      sql += ' AND c.direction = :direction';
+      params.direction = direction;
+    }
     if (req.query.type) {
       sql += ' AND d.type = :type';
       params.type = String(req.query.type);
@@ -2015,6 +2084,12 @@ router.get('/transactions', async (req, res) => {
     where.push('t.company_id = :company_id');
     params.company_id = Number(req.query.companyId);
   }
+  // Журнал операций показываем в разрезе выбранного направления.
+  const direction = queryDirection(req);
+  if (direction) {
+    where.push('c.direction = :direction');
+    params.direction = direction;
+  }
   if (req.query.type === 'credit' || req.query.type === 'debit') {
     where.push('t.type = :type');
     params.type = req.query.type;
@@ -2091,12 +2166,15 @@ router.get('/crm-errors', async (_req, res) => {
   res.json({ items: rows });
 });
 
-router.get('/api-keys', requireRoles('admin', 'accountant'), async (_req, res) => {
+router.get('/api-keys', requireRoles('admin', 'accountant'), async (req, res) => {
   try {
+    const direction = queryDirection(req);
     const rows = await query(
       `SELECT id, name, unp, status, balance, api_key, api_key_created_at
        FROM companies
+       ${direction ? 'WHERE direction = :direction' : ''}
        ORDER BY id DESC`,
+      direction ? { direction } : {},
     );
     res.json({
       items: rows.map((c) => ({

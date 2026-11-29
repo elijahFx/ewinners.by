@@ -23,7 +23,6 @@ import NotificationsPage from './cabinet/pages/NotificationsPage'
 import CrmIntegrationPage from './cabinet/pages/CrmIntegrationPage'
 import AdminOverviewPage from './cabinet/pages/admin/AdminOverviewPage'
 import CompaniesPage from './cabinet/pages/admin/CompaniesPage'
-import DirectionGuard from './cabinet/DirectionGuard'
 import AdminDirectionPage from './cabinet/pages/admin/AdminDirectionPage'
 import AdminMailPage from './cabinet/pages/admin/AdminMailPage'
 import AdminUsersPage from './cabinet/pages/admin/AdminUsersPage'
@@ -154,9 +153,7 @@ export default function App() {
             path="admin/mail"
             element={
               <ProtectedRoute roles={['admin', 'accountant']}>
-                <DirectionGuard>
-                  <AdminMailPage />
-                </DirectionGuard>
+                <AdminMailPage />
               </ProtectedRoute>
             }
           />
@@ -180,9 +177,7 @@ export default function App() {
             path="admin/users"
             element={
               <ProtectedRoute roles={['admin']}>
-                <DirectionGuard>
-                  <AdminUsersPage />
-                </DirectionGuard>
+                <AdminUsersPage />
               </ProtectedRoute>
             }
           />
@@ -190,9 +185,7 @@ export default function App() {
             path="admin/projects"
             element={
               <ProtectedRoute roles={['admin']}>
-                <DirectionGuard>
-                  <AdminProjectsPage />
-                </DirectionGuard>
+                <AdminProjectsPage />
               </ProtectedRoute>
             }
           />
@@ -208,9 +201,7 @@ export default function App() {
             path="admin/invoices"
             element={
               <ProtectedRoute roles={['admin', 'accountant']}>
-                <DirectionGuard>
-                  <AdminInvoicesPage />
-                </DirectionGuard>
+                <AdminInvoicesPage />
               </ProtectedRoute>
             }
           />
@@ -218,9 +209,7 @@ export default function App() {
             path="admin/documents"
             element={
               <ProtectedRoute roles={['admin', 'accountant']}>
-                <DirectionGuard>
-                  <AdminDocumentsPage />
-                </DirectionGuard>
+                <AdminDocumentsPage />
               </ProtectedRoute>
             }
           />
@@ -229,9 +218,7 @@ export default function App() {
             path="admin/balance"
             element={
               <ProtectedRoute roles={['admin', 'accountant']}>
-                <DirectionGuard>
-                  <AdminBalancePage />
-                </DirectionGuard>
+                <AdminBalancePage />
               </ProtectedRoute>
             }
           />
@@ -239,9 +226,7 @@ export default function App() {
             path="admin/api-keys"
             element={
               <ProtectedRoute roles={['admin', 'accountant']}>
-                <DirectionGuard>
-                  <AdminApiKeysPage />
-                </DirectionGuard>
+                <AdminApiKeysPage />
               </ProtectedRoute>
             }
           />
@@ -249,9 +234,7 @@ export default function App() {
             path="admin/write-offs"
             element={
               <ProtectedRoute roles={['admin', 'accountant']}>
-                <DirectionGuard>
-                  <AdminWriteOffsPage />
-                </DirectionGuard>
+                <AdminWriteOffsPage />
               </ProtectedRoute>
             }
           />
@@ -259,9 +242,7 @@ export default function App() {
             path="admin/reconciliation"
             element={
               <ProtectedRoute roles={['admin', 'accountant']}>
-                <DirectionGuard>
-                  <AdminReconciliationPage />
-                </DirectionGuard>
+                <AdminReconciliationPage />
               </ProtectedRoute>
             }
           />
@@ -269,9 +250,7 @@ export default function App() {
             path="admin/tariffs"
             element={
               <ProtectedRoute roles={['admin']}>
-                <DirectionGuard>
-                  <AdminTariffsPage />
-                </DirectionGuard>
+                <AdminTariffsPage />
               </ProtectedRoute>
             }
           />

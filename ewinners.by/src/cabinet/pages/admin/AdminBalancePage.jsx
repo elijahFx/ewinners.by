@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../api'
+import { DIRECTIONS, useDirection } from '../../DirectionContext'
 import useLiveBalance from '../../useLiveBalance'
 import SearchSelect from '../../ui/SearchSelect'
 
 export default function AdminBalancePage() {
+  const { direction } = useDirection()
+  const directionLabel = DIRECTIONS.find((d) => d.code === direction)?.label || 'КЦ'
   const [companies, setCompanies] = useState([])
   const [form, setForm] = useState({
     companyId: '',
@@ -14,16 +17,18 @@ export default function AdminBalancePage() {
 
   async function load() {
     try {
-      const d = await api('/api/admin/companies')
-      setCompanies(d.items)
+      const d = await api(`/api/admin/companies?direction=${encodeURIComponent(direction)}`)
+      setCompanies(d.items || [])
     } catch (e) {
       alert(e.message)
     }
   }
 
+  // Клиенты в списке — только выбранного направления.
   useEffect(() => {
+    setForm((prev) => ({ ...prev, companyId: '' }))
     load()
-  }, [])
+  }, [direction])
 
   // Балансы в списке обновляются без перезагрузки.
   useLiveBalance(load)
@@ -56,7 +61,7 @@ export default function AdminBalancePage() {
     <>
       <div className="cab-page-head">
         <div>
-          <h1>Корректировка баланса</h1>
+          <h1>Корректировка баланса · {directionLabel}</h1>
           <p>Ручные зачисления и списания только с указанием причины.</p>
         </div>
       </div>

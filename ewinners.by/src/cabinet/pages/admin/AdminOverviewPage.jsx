@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../api'
+import { DIRECTIONS, useDirection } from '../../DirectionContext'
 import { categoryLabel } from '../../statusLabels'
 import useLiveBalance from '../../useLiveBalance'
 
@@ -8,19 +9,23 @@ function money(v) {
 }
 
 export default function AdminOverviewPage() {
+  const { direction } = useDirection()
+  const directionLabel = DIRECTIONS.find((d) => d.code === direction)?.label || 'КЦ'
   const [data, setData] = useState(null)
 
   async function load() {
     try {
-      setData(await api('/api/admin/overview'))
+      setData(await api(`/api/admin/overview?direction=${encodeURIComponent(direction)}`))
     } catch (e) {
       alert(e.message)
     }
   }
 
+  // Направление из сайдбара задаёт KPI и ленту операций.
   useEffect(() => {
+    setData(null)
     load()
-  }, [])
+  }, [direction])
 
   // Списание или поступление — карточки обновляются сами.
   useLiveBalance(load)
@@ -31,8 +36,8 @@ export default function AdminOverviewPage() {
     <>
       <div className="cab-page-head">
         <div>
-          <h1>Админ-панель</h1>
-          <p>Клиенты, балансы, платежи и журнал операций.</p>
+          <h1>Админ-панель · {directionLabel}</h1>
+          <p>Клиенты, балансы, платежи и журнал операций выбранного направления.</p>
         </div>
       </div>
       <div className="cab-grid">
