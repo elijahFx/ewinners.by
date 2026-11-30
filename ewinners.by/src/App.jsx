@@ -30,6 +30,7 @@ import AdminProjectsPage from './cabinet/pages/admin/AdminProjectsPage'
 import AdminBankingPage from './cabinet/pages/admin/AdminBankingPage'
 import AdminInvoicesPage from './cabinet/pages/admin/AdminInvoicesPage'
 import AdminDocumentsPage from './cabinet/pages/admin/AdminDocumentsPage'
+import AdminActsPage from './cabinet/pages/admin/AdminActsPage'
 import AdminBalancePage from './cabinet/pages/admin/AdminBalancePage'
 import AdminWriteOffsPage from './cabinet/pages/admin/AdminWriteOffsPage'
 import AdminReconciliationPage from './cabinet/pages/admin/AdminReconciliationPage'
@@ -202,6 +203,14 @@ export default function App() {
             element={
               <ProtectedRoute roles={['admin', 'accountant']}>
                 <AdminInvoicesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="admin/acts"
+            element={
+              <ProtectedRoute roles={['admin', 'accountant']}>
+                <AdminActsPage />
               </ProtectedRoute>
             }
           />

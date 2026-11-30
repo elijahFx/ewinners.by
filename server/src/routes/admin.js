@@ -32,6 +32,7 @@ import { afterBalanceChange, reconcileCompanyState } from '../services/financial
 import { generateInvoicePdf } from '../services/invoicePdf.js';
 import { accountForDirection } from '../services/accounts.js';
 import { emitBalanceChanged } from '../services/balanceEvents.js';
+import { generateCustomActs, previewCustomActs } from '../services/customActs.js';
 
 async function loadInvoicePdf(invoice) {
   const companies = await query('SELECT * FROM companies WHERE id = :id LIMIT 1', {
@@ -1840,6 +1841,53 @@ router.get('/documents/:id/download', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(err.status || 500).json({ error: err.message || 'Ошибка скачивания' });
+  }
+});
+
+/**
+ * Кастомный акт: расчёт по заказам SalesRender за произвольный период.
+ *
+ * Считаем по «Дате апрува» из CRM, а не по списаниям с баланса: 5 BYN за
+ * заказ с апсейлом/кроссейлом, 3 BYN — без них.
+ */
+router.get('/acts/preview', async (req, res) => {
+  try {
+    const data = await previewCustomActs({
+      from: req.query.from,
+      to: req.query.to,
+      direction: queryDirection(req),
+    });
+    res.json(data);
+  } catch (err) {
+    console.error('[acts] preview:', err.message);
+    const message = err.message || 'Не удалось рассчитать акты';
+    const upstream = /SalesRender|HTTP 5\d\d|timed out|fetch failed/i.test(message);
+    res.status(upstream ? 502 : 400).json({ error: message });
+  }
+});
+
+router.post('/acts/generate', requireRoles('admin'), async (req, res) => {
+  try {
+    const companyIds = Array.isArray(req.body?.companyIds) ? req.body.companyIds : [];
+    const result = await generateCustomActs({
+      from: req.body?.from,
+      to: req.body?.to,
+      companyIds,
+      notify: Boolean(req.body?.notify),
+    });
+    await audit(req.user.id, 'generate_custom_acts', 'document', null, {
+      from: req.body?.from,
+      to: req.body?.to,
+      companies: companyIds.length,
+      created: result.created,
+      updated: result.updated,
+    });
+    res.json(result);
+  } catch (err) {
+    console.error('[acts] generate:', err.message);
+    const message = err.message || 'Не удалось сформировать акты';
+    const upstream = /SalesRender|HTTP 5\d\d|timed out|fetch failed/i.test(message);
+    res.status(upstream ? 502 : 400).json({ error: message });
   }
 });
 

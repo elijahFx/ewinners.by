@@ -184,6 +184,7 @@ export default function CabinetLayout() {
     { to: '/cabinet/admin/projects', label: 'Проекты', icon: FolderKanban },
     { to: '/cabinet/admin/invoices', label: 'Счета', icon: Receipt },
     { to: '/cabinet/admin/documents', label: 'Документы', icon: FileText },
+    { to: '/cabinet/admin/acts', label: 'Акты', icon: FileText },
     { to: '/cabinet/admin/banking', label: 'Банкинг', icon: Landmark },
     { to: '/cabinet/admin/balance', label: 'Корректировки', icon: Wallet },
     { to: '/cabinet/admin/write-offs', label: 'Списания', icon: ArrowDownRight },
