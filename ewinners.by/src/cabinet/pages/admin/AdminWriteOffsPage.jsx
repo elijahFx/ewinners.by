@@ -327,8 +327,8 @@ export default function AdminWriteOffsPage() {
             ) : null}
           </tbody>
         </table>
-        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Списаний" />
       </div>
+      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Списаний" />
     </div>
   )
 }

@@ -604,8 +604,8 @@ export default function AdminBankingPage() {
             ) : null}
           </tbody>
         </table>
-        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Операций" />
       </div>
+      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Операций" />
     </div>
   )
 }
