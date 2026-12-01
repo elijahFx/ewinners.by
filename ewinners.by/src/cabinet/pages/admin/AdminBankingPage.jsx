@@ -6,6 +6,9 @@ import Button from '../../ui/Button'
 import SearchField from '../../ui/SearchField'
 import SegmentedControl from '../../ui/SegmentedControl'
 import Skeleton from '../../ui/Skeleton'
+import Pagination from '../../ui/Pagination'
+import useHorizontalWheel from '../../ui/useHorizontalWheel'
+import useUrlPagination from '../../ui/useUrlPagination'
 
 // Банковские данные приходят из MTBank с IBAN без пробелов — сравниваем так же.
 function normIban(value) {
@@ -96,6 +99,8 @@ export default function AdminBankingPage() {
   // данные нового счёта/периода. Иначе при быстром переключении направления
   // на экране остаются поступления предыдущего счёта.
   const requestRef = useRef(0)
+  const tableWrapRef = useRef(null)
+  useHorizontalWheel(tableWrapRef)
   // Счёт, по которому банк ответил «не найден в согласии».
   const [unavailableIban, setUnavailableIban] = useState('')
   const [syncing, setSyncing] = useState(false)
@@ -299,6 +304,9 @@ export default function AdminBankingPage() {
     () => (tab === 'statement' ? items : items.filter((row) => row.direction === tab)),
     [items, tab],
   )
+  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(visibleItems, {
+    resetKey: `${queryString}|${tab}`,
+  })
 
   const skeletonRows = Array.from({ length: 5 }, (_, i) => (
     <tr key={`skeleton-${i}`} className="border-t border-white/[0.06]">
@@ -531,7 +539,7 @@ export default function AdminBankingPage() {
         </div>
       ) : null}
 
-      <div className="overflow-x-auto rounded-2xl border border-white/[0.06] bg-[#0b1f3a]">
+      <div className="overflow-x-auto rounded-2xl border border-white/[0.06] bg-[#0b1f3a]" ref={tableWrapRef}>
         <table className="w-full min-w-[860px] border-collapse text-left text-sm">
           <thead className="bg-[#071529] text-xs uppercase tracking-wide text-[#9db8d4]">
             <tr>
@@ -548,7 +556,7 @@ export default function AdminBankingPage() {
           <tbody aria-busy={showSkeleton}>
             {showSkeleton
               ? skeletonRows
-              : visibleItems.map((row, index) => {
+              : pageItems.map((row, index) => {
               const isExpense = row.direction === 'expense'
               return (
                 <tr key={`${row.reference || row.id || 'row'}-${index}`} className="border-t border-white/[0.06] align-top">
@@ -596,6 +604,7 @@ export default function AdminBankingPage() {
             ) : null}
           </tbody>
         </table>
+        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Операций" />
       </div>
     </div>
   )

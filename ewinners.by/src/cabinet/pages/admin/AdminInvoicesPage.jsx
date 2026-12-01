@@ -5,6 +5,8 @@ import { DIRECTIONS, useDirection } from '../../DirectionContext'
 import Button from '../../ui/Button'
 import SearchField from '../../ui/SearchField'
 import SegmentedControl from '../../ui/SegmentedControl'
+import Pagination from '../../ui/Pagination'
+import useUrlPagination from '../../ui/useUrlPagination'
 
 function normIban(value) {
   return String(value || '').replace(/\s+/g, '').toUpperCase()
@@ -46,6 +48,9 @@ export default function AdminInvoicesPage() {
   const { direction } = useDirection()
   const directionLabel = DIRECTIONS.find((d) => d.code === direction)?.label || 'КЦ'
   const [items, setItems] = useState([])
+  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+    resetKey: queryString,
+  })
   const [companies, setCompanies] = useState([])
   const [directionAccounts, setDirectionAccounts] = useState([])
   const [status, setStatus] = useState('')
@@ -193,7 +198,7 @@ export default function AdminInvoicesPage() {
             </tr>
           </thead>
           <tbody>
-            {items.map((invoice) => (
+            {pageItems.map((invoice) => (
               <tr key={invoice.id} className="border-t border-white/[0.06] align-middle">
                 <td className="px-3 py-3 font-semibold text-white">{invoice.number}</td>
                 <td className="px-3 py-3 whitespace-nowrap text-[#cfe6ff]">
@@ -274,6 +279,7 @@ export default function AdminInvoicesPage() {
           </tbody>
         </table>
       </div>
+      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Счетов" />
     </div>
   )
 }

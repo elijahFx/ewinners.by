@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { api, apiDownload } from '../api'
 import { categoryLabel } from '../statusLabels'
 import Skeleton from '../ui/Skeleton'
+import Pagination from '../ui/Pagination'
+import useUrlPagination from '../ui/useUrlPagination'
 import useLiveBalance from '../useLiveBalance'
 
 function localDate(d) {
@@ -64,6 +66,9 @@ export default function ClientWriteOffsPage() {
   const [preset, setPreset] = useState('month')
   const [debouncedQ, setDebouncedQ] = useState('')
   const [items, setItems] = useState([])
+  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+    resetKey: `${filters.from}|${filters.to}|${filters.q}|${filters.type}|${filters.source}`,
+  })
   const [totals, setTotals] = useState(null)
   const [truncated, setTruncated] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -342,7 +347,7 @@ export default function ClientWriteOffsPage() {
                     ))}
                   </tr>
                 ))
-              : items.map((row) => (
+              : pageItems.map((row) => (
                   <tr key={row.id} className="border-t border-white/[0.06] align-top">
                     <td className="px-3 py-3 whitespace-nowrap text-[#cfe6ff]">
                       {formatDateTime(row.created_at)}
@@ -387,6 +392,7 @@ export default function ClientWriteOffsPage() {
             ) : null}
           </tbody>
         </table>
+        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Операций" />
       </div>
     </div>
   )

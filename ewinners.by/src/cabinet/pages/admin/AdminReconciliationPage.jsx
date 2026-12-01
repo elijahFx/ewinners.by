@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, CheckCircle2, RefreshCw, ShieldAlert, Wrench } from 'lucide-react'
 import { api } from '../../api'
+import Pagination from '../../ui/Pagination'
+import useUrlPagination from '../../ui/useUrlPagination'
 import { useAuth } from '../../AuthContext'
 
 const PERIODS = [
@@ -127,6 +129,23 @@ export default function AdminReconciliationPage() {
   const blockedProjects = (report?.blockedProjects || []).filter(
     (p) => Number(p.archived_by_us) === 1 || p.last_error,
   )
+
+  const blockedPagination = useUrlPagination(blockedCompanies, {
+    param: 'blockedPage',
+    resetKey: report?.from,
+  });
+  const pendingPagination = useUrlPagination(pending, {
+    param: 'pendingPage',
+    resetKey: report?.from,
+  });
+  const byCompanyPagination = useUrlPagination(report?.byCompany || [], {
+    param: 'byCompanyPage',
+    resetKey: report?.from,
+  });
+  const missingPagination = useUrlPagination(missing, {
+    param: 'missingPage',
+    resetKey: report?.from,
+  });
 
   const pendingReason = (row) =>
     row.reason === 'overdraft_limit'
@@ -259,7 +278,7 @@ export default function AdminReconciliationPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {blockedCompanies.map((company) => (
+                    {blockedPagination.pageItems.map((company) => (
                       <tr key={company.company_id} className="border-t border-[#1e4a73]">
                         <td className="px-4 py-3">
                           {company.company_name}
@@ -305,6 +324,7 @@ export default function AdminReconciliationPage() {
                     ))}
                   </tbody>
                 </table>
+                <Pagination page={blockedPagination.page} totalPages={blockedPagination.totalPages} totalItems={blockedPagination.totalItems} perPage={blockedPagination.perPage} onChange={blockedPagination.setPage} label="Клиентов" />
               </div>
               {blockedProjects.length > 0 && (
                 <div className="border-t border-[#1e4a73] px-4 py-3 text-xs text-[#9db8d4]">
@@ -344,7 +364,7 @@ export default function AdminReconciliationPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {pending.map((row) => (
+                    {pendingPagination.pageItems.map((row) => (
                       <tr key={row.id} className="border-t border-[#1e4a73]">
                         <td className="px-4 py-3 font-mono">{row.orderId}</td>
                         <td className="px-4 py-3">{row.companyName}</td>
@@ -386,6 +406,7 @@ export default function AdminReconciliationPage() {
                     ))}
                   </tbody>
                 </table>
+                <Pagination page={pendingPagination.page} totalPages={pendingPagination.totalPages} totalItems={pendingPagination.totalItems} perPage={pendingPagination.perPage} onChange={pendingPagination.setPage} label="Заказов" />
               </div>
             </div>
           )}
@@ -439,7 +460,7 @@ export default function AdminReconciliationPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {report.byCompany.map((c) => (
+                    {byCompanyPagination.pageItems.map((c) => (
                       <tr key={c.companyId} className="border-t border-[#1e4a73]">
                         <td className="px-4 py-3">{c.companyName}</td>
                         <td className="px-4 py-3 text-right">{c.count}</td>
@@ -448,6 +469,7 @@ export default function AdminReconciliationPage() {
                     ))}
                   </tbody>
                 </table>
+                <Pagination page={byCompanyPagination.page} totalPages={byCompanyPagination.totalPages} totalItems={byCompanyPagination.totalItems} perPage={byCompanyPagination.perPage} onChange={byCompanyPagination.setPage} label="Клиентов" />
               </div>
 
               <details className="overflow-hidden rounded-2xl border border-[#2a5f8f] bg-[#0b1f3a]">
@@ -467,7 +489,7 @@ export default function AdminReconciliationPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {missing.map((m) => (
+                      {missingPagination.pageItems.map((m) => (
                         <tr key={m.id} className="border-t border-[#1e4a73]">
                           <td className="px-3 py-2 font-mono">{m.id}</td>
                           <td className="px-3 py-2">
@@ -489,6 +511,7 @@ export default function AdminReconciliationPage() {
                       ))}
                     </tbody>
                   </table>
+                  <Pagination page={missingPagination.page} totalPages={missingPagination.totalPages} totalItems={missingPagination.totalItems} perPage={missingPagination.perPage} onChange={missingPagination.setPage} label="Заказов" />
                 </div>
               </details>
                 </>

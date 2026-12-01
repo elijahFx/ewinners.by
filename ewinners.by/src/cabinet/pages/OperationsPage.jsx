@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, apiDownload, apiOpen } from '../api'
 import Skeleton from '../ui/Skeleton'
+import Pagination from '../ui/Pagination'
+import useUrlPagination from '../ui/useUrlPagination'
 import useLiveBalance from '../useLiveBalance'
 
 /**
@@ -62,6 +64,9 @@ export default function OperationsPage() {
   const [error, setError] = useState('')
   const [detailBusy, setDetailBusy] = useState(false)
   const [detailMessage, setDetailMessage] = useState('')
+  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+    resetKey: `${filters.from}|${filters.to}|${filters.type}`,
+  })
 
   /**
    * Запрашивает PDF-детализацию за выбранный период.
@@ -327,7 +332,7 @@ export default function OperationsPage() {
                       ))}
                     </tr>
                   ))
-                : items.map((t) => (
+                : pageItems.map((t) => (
                     <tr key={t.id}>
                       <td>{new Date(t.created_at).toLocaleString('ru-RU')}</td>
                       <td>{t.service_name || t.category}</td>
@@ -345,6 +350,7 @@ export default function OperationsPage() {
             <div className="cab-empty">За выбранный период операций нет</div>
           )}
         </div>
+        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Операций" />
       </div>
     </>
   )

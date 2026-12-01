@@ -3,6 +3,8 @@ import { Copy, KeyRound, RefreshCw } from 'lucide-react'
 import { api } from '../../api'
 import { DIRECTIONS, useDirection } from '../../DirectionContext'
 import { statusLabel } from '../../statusLabels'
+import Pagination from '../../ui/Pagination'
+import useUrlPagination from '../../ui/useUrlPagination'
 
 export default function AdminApiKeysPage() {
   const { direction } = useDirection()
@@ -10,6 +12,9 @@ export default function AdminApiKeysPage() {
   const [items, setItems] = useState([])
   const [busyId, setBusyId] = useState(null)
   const [revealed, setRevealed] = useState({})
+  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+    resetKey: direction,
+  })
 
   async function load() {
     const data = await api(`/api/admin/api-keys?direction=${encodeURIComponent(direction)}`)
@@ -73,7 +78,7 @@ export default function AdminApiKeysPage() {
             </tr>
           </thead>
           <tbody>
-            {items.map((row) => (
+            {pageItems.map((row) => (
               <tr key={row.companyId} className="border-t border-[#2a5f8f]/60 align-middle">
                 <td className="px-3 py-3 text-[#9db8d4]">{row.companyId}</td>
                 <td className="px-3 py-3">
@@ -165,6 +170,7 @@ export default function AdminApiKeysPage() {
           </tbody>
         </table>
       </div>
+      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Клиентов" />
     </div>
   )
 }

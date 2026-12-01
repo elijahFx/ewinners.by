@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../api'
 import { DIRECTIONS, useDirection } from '../../DirectionContext'
 import { statusLabel } from '../../statusLabels'
+import Pagination from '../../ui/Pagination'
+import useUrlPagination from '../../ui/useUrlPagination'
 
 const emptyForm = {
   companyId: '',
@@ -17,6 +19,9 @@ export default function AdminTariffsPage() {
   const { direction } = useDirection()
   const directionLabel = DIRECTIONS.find((d) => d.code === direction)?.label || 'КЦ'
   const [items, setItems] = useState([])
+  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+    resetKey: direction,
+  })
   const [companies, setCompanies] = useState([])
   const [services, setServices] = useState([])
   const [projects, setProjects] = useState([])
@@ -233,7 +238,7 @@ export default function AdminTariffsPage() {
               </tr>
             </thead>
             <tbody>
-              {items.map((t) => (
+              {pageItems.map((t) => (
                 <tr key={t.id}>
                   <td>{t.service_name}</td>
                   <td>{t.company_name || '—'}</td>
@@ -251,6 +256,7 @@ export default function AdminTariffsPage() {
           </table>
           {!items.length && <div className="cab-empty">Тарифов пока нет</div>}
         </div>
+        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Тарифов" />
       </div>
     </>
   )

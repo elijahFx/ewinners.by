@@ -4,6 +4,8 @@ import { api, mediaUrl } from '../../api'
 import { DIRECTIONS, useDirection } from '../../DirectionContext'
 import { statusLabel } from '../../statusLabels'
 import AvatarEditorModal from '../../ui/AvatarEditorModal'
+import Pagination from '../../ui/Pagination'
+import useUrlPagination from '../../ui/useUrlPagination'
 
 const emptyForm = {
   email: '',
@@ -193,6 +195,10 @@ export default function AdminUsersPage() {
       return haystack.includes(needle);
     });
   }, [items, filters]);
+
+  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(visible, {
+    resetKey: JSON.stringify(filters),
+  });
   const [avatarUser, setAvatarUser] = useState(null)
   const [orgsUser, setOrgsUser] = useState(null)
   const [linkedCompanies, setLinkedCompanies] = useState([])
@@ -751,7 +757,7 @@ export default function AdminUsersPage() {
             </tr>
           </thead>
           <tbody>
-              {visible.map((u) => (
+              {pageItems.map((u) => (
                 <tr key={u.id} className="bg-transparent hover:bg-[#122a4d]/70">
                   <td className={`${cell} px-2 py-2`} style={{ width: cols.avatar, minWidth: cols.avatar }}>
                     <button
@@ -860,6 +866,7 @@ export default function AdminUsersPage() {
           </tbody>
         </table>
       </div>
+      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Пользователей" />
 
       <AvatarEditorModal
         open={Boolean(avatarUser)}

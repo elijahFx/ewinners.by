@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, apiDownload, apiOpen } from '../api'
 import { useAuth } from '../AuthContext'
 import EmailSendModal from '../EmailSendModal'
 import { statusLabel } from '../statusLabels'
+import Pagination from '../ui/Pagination'
+import useHorizontalWheel from '../ui/useHorizontalWheel'
+import useUrlPagination from '../ui/useUrlPagination'
 
 const typeMap = {
   invoice: 'Счёт',
@@ -47,6 +50,11 @@ export default function DocumentsPage() {
   const [actPanelOpen, setActPanelOpen] = useState(false)
   const [actMonth, setActMonth] = useState(previousMonthIso)
   const [actBusy, setActBusy] = useState(false)
+  const tableWrapRef = useRef(null)
+  useHorizontalWheel(tableWrapRef)
+  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+    resetKey: `${from}|${to}`,
+  })
 
   async function load(range = { from, to }) {
     const params = new URLSearchParams()
@@ -282,7 +290,7 @@ export default function DocumentsPage() {
       ) : null}
 
       <div className="cab-card">
-        <div className="cab-table-wrap">
+        <div className="cab-table-wrap" ref={tableWrapRef}>
           <table className="cab-table">
             <thead>
               <tr>
@@ -296,7 +304,7 @@ export default function DocumentsPage() {
               </tr>
             </thead>
             <tbody>
-              {items.map((d) => (
+              {pageItems.map((d) => (
                 <tr key={d.id}>
                   <td>{typeMap[d.type] || d.type}</td>
                   <td>{d.title}</td>
@@ -356,6 +364,14 @@ export default function DocumentsPage() {
           </table>
           {!items.length && <div className="cab-empty">Документов за выбранный период нет</div>}
         </div>
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          perPage={perPage}
+          onChange={setPage}
+          label="Документов"
+        />
       </div>
 
       <EmailSendModal

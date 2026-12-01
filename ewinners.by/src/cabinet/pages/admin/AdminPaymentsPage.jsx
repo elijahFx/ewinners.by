@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../api'
 import { statusLabel } from '../../statusLabels'
+import Pagination from '../../ui/Pagination'
+import useUrlPagination from '../../ui/useUrlPagination'
 
 const emptyForm = {
   amount: '',
@@ -16,6 +18,7 @@ export default function AdminPaymentsPage() {
   const [companies, setCompanies] = useState([])
   const [invoices, setInvoices] = useState([])
   const [form, setForm] = useState(emptyForm)
+  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items)
 
   async function load() {
     const [payments, comps, inv] = await Promise.all([
@@ -213,7 +216,7 @@ export default function AdminPaymentsPage() {
                 </tr>
               </thead>
               <tbody>
-                {items.map((p) => (
+                {pageItems.map((p) => (
                   <tr key={p.id}>
                     <td>{p.id}</td>
                     <td>{Number(p.amount).toFixed(2)}</td>
@@ -234,6 +237,7 @@ export default function AdminPaymentsPage() {
               </tbody>
             </table>
           </div>
+          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Платежей" />
         </div>
       </div>
     </>

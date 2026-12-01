@@ -5,6 +5,8 @@ import { api, apiDownload, apiOpen } from '../../api'
 import { useAuth } from '../../AuthContext'
 import SearchSelect from '../../ui/SearchSelect'
 import useLiveBalance from '../../useLiveBalance'
+import Pagination from '../../ui/Pagination'
+import useUrlPagination from '../../ui/useUrlPagination'
 
 const DIRECTIONS = {
   hr: 'HR',
@@ -374,6 +376,15 @@ export default function AdminDirectionPage() {
     }
     return rows
   }, [bank, selectedIban, movementView])
+
+  const movementsPagination = useUrlPagination(accountMovements, {
+    param: 'movementsPage',
+    resetKey: `${period.from}|${period.to}|${selectedIban}|${movementView}`,
+  });
+  const invoicesPagination = useUrlPagination(invoices, {
+    param: 'invoicesPage',
+    resetKey: direction,
+  });
 
   async function createCompany(e) {
     e.preventDefault()
@@ -986,7 +997,7 @@ export default function AdminDirectionPage() {
                   </td>
                 </tr>
               ) : (
-                accountMovements.slice(0, 50).map((m) => {
+                movementsPagination.pageItems.map((m) => {
                   const isExpense = m.direction === 'expense'
                   return (
                     <tr key={`${m.id}-${m.accountIban}`} className="border-t border-white/[0.06] align-top">
@@ -1021,9 +1032,16 @@ export default function AdminDirectionPage() {
             </tbody>
           </table>
         </div>
-        <div className="mt-3 text-xs text-[#9db8d4]">
-          Показано {Math.min(accountMovements.length, 50)} из {accountMovements.length} · период{' '}
-          {period.from} — {period.to}
+        <Pagination
+          page={movementsPagination.page}
+          totalPages={movementsPagination.totalPages}
+          totalItems={movementsPagination.totalItems}
+          perPage={movementsPagination.perPage}
+          onChange={movementsPagination.setPage}
+          label="Операций"
+        />
+        <div className="text-xs text-[#9db8d4]">
+          период {period.from} — {period.to}
         </div>
       </div>
 
@@ -1073,7 +1091,7 @@ export default function AdminDirectionPage() {
                   </td>
                 </tr>
               ) : (
-                invoices.map((invoice) => (
+                invoicesPagination.pageItems.map((invoice) => (
                   <tr key={invoice.id} className="border-t border-white/[0.06]">
                     <td className="whitespace-nowrap px-3 py-3 font-mono text-xs text-[#cfe6ff]">
                       {invoice.number}
@@ -1151,6 +1169,14 @@ export default function AdminDirectionPage() {
             </tbody>
           </table>
         </div>
+        <Pagination
+          page={invoicesPagination.page}
+          totalPages={invoicesPagination.totalPages}
+          totalItems={invoicesPagination.totalItems}
+          perPage={invoicesPagination.perPage}
+          onChange={invoicesPagination.setPage}
+          label="Счетов"
+        />
       </div>
 
       {invoiceMenu ? (

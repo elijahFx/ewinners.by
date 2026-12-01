@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { statusLabel } from '../statusLabels'
+import Pagination from '../ui/Pagination'
+import useUrlPagination from '../ui/useUrlPagination'
 
 function formatDate(value) {
   if (!value) return '—'
@@ -12,6 +14,9 @@ function formatDate(value) {
 export default function TariffsPage() {
   const [items, setItems] = useState([])
   const [scope, setScope] = useState('project')
+  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+    resetKey: scope,
+  })
 
   useEffect(() => {
     api('/api/cabinet/tariffs')
@@ -50,7 +55,7 @@ export default function TariffsPage() {
               </tr>
             </thead>
             <tbody>
-              {items.map((t) => (
+              {pageItems.map((t) => (
                 <tr key={t.id}>
                   <td>{t.service_name}</td>
                   <td>{t.project_name || (individual ? 'Все проекты' : '—')}</td>
@@ -74,6 +79,7 @@ export default function TariffsPage() {
             </div>
           )}
         </div>
+        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Тарифов" />
       </div>
     </>
   )

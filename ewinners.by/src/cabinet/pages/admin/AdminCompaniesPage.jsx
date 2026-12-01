@@ -5,6 +5,8 @@ import { statusLabel } from '../../statusLabels'
 import useLiveBalance from '../../useLiveBalance'
 import SearchField from '../../ui/SearchField'
 import useHorizontalWheel from '../../ui/useHorizontalWheel'
+import Pagination from '../../ui/Pagination'
+import useUrlPagination from '../../ui/useUrlPagination'
 import EditCompanyModal from './EditCompanyModal'
 
 const empty = {
@@ -141,6 +143,10 @@ export default function AdminCompaniesPage({ readOnly = false }) {
       return haystack.includes(needle);
     });
   }, [items, filters]);
+
+  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(visible, {
+    resetKey: JSON.stringify(filters),
+  });
 
   async function load() {
     const data = await api(
@@ -514,7 +520,7 @@ export default function AdminCompaniesPage({ readOnly = false }) {
                 </tr>
               </thead>
               <tbody>
-                {visible.map((c) => (
+                {pageItems.map((c) => (
                   <tr
                     key={c.id}
                     onClick={canEdit ? () => setEditingId(c.id) : undefined}
@@ -599,6 +605,7 @@ export default function AdminCompaniesPage({ readOnly = false }) {
               </tbody>
             </table>
           </div>
+          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Клиентов" />
         </div>
       </div>
 

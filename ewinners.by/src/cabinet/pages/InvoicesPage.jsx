@@ -3,6 +3,8 @@ import { api, apiDownload, apiOpen } from '../api'
 import { useAuth } from '../AuthContext'
 import EmailSendModal from '../EmailSendModal'
 import { statusLabel } from '../statusLabels'
+import Pagination from '../ui/Pagination'
+import useUrlPagination from '../ui/useUrlPagination'
 
 function money(v) {
   return `${Number(v || 0).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} BYN`
@@ -14,6 +16,9 @@ export default function InvoicesPage() {
   const [amount, setAmount] = useState('1000')
   const [busy, setBusy] = useState(false)
   const [emailTarget, setEmailTarget] = useState(null)
+  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+    resetKey: company?.id,
+  })
 
   async function load() {
     const data = await api('/api/cabinet/invoices')
@@ -81,7 +86,7 @@ export default function InvoicesPage() {
                 </tr>
               </thead>
               <tbody>
-                {items.map((i) => (
+                {pageItems.map((i) => (
                   <tr key={i.id}>
                     <td>{i.number}</td>
                     <td>{new Date(i.created_at).toLocaleString('ru-RU')}</td>
@@ -114,6 +119,7 @@ export default function InvoicesPage() {
             </table>
             {!items.length && <div className="cab-empty">Счетов пока нет</div>}
           </div>
+          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Счетов" />
         </div>
       </div>
 

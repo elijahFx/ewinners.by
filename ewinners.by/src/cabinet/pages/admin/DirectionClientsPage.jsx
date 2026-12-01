@@ -3,6 +3,8 @@ import { api } from '../../api'
 import { DIRECTIONS, useDirection } from '../../DirectionContext'
 import useLiveBalance from '../../useLiveBalance'
 import SearchField from '../../ui/SearchField'
+import Pagination from '../../ui/Pagination'
+import useUrlPagination from '../../ui/useUrlPagination'
 
 function money(value) {
   return `${Number(value || 0).toLocaleString('ru-RU', {
@@ -52,6 +54,10 @@ export default function DirectionClientsPage() {
       `${c.name} ${c.unp || ''} ${c.iban || ''}`.toLowerCase().includes(needle),
     )
   }, [items, search])
+
+  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(visible, {
+    resetKey: search,
+  });
 
   return (
     <>
@@ -107,7 +113,7 @@ export default function DirectionClientsPage() {
                   </td>
                 </tr>
               ) : (
-                visible.map((company) => (
+                pageItems.map((company) => (
                   <tr key={company.id}>
                     <td>{company.name}</td>
                     <td>{company.unp || '—'}</td>
@@ -119,6 +125,7 @@ export default function DirectionClientsPage() {
             </tbody>
           </table>
         </div>
+        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Клиентов" />
       </div>
     </>
   )

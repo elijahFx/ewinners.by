@@ -3,6 +3,8 @@ import { api } from '../../api'
 import { useDirection } from '../../DirectionContext'
 import { categoryLabel } from '../../statusLabels'
 import Skeleton from '../../ui/Skeleton'
+import Pagination from '../../ui/Pagination'
+import useUrlPagination from '../../ui/useUrlPagination'
 import useLiveBalance from '../../useLiveBalance'
 
 function localDate(d) {
@@ -50,6 +52,9 @@ export default function AdminWriteOffsPage() {
   })
   const [debouncedQ, setDebouncedQ] = useState('')
   const [items, setItems] = useState([])
+  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+    resetKey: `${filters.from}|${filters.to}|${filters.q}|${filters.companyId}`,
+  })
   const [totals, setTotals] = useState(null)
   const [truncated, setTruncated] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -279,7 +284,7 @@ export default function AdminWriteOffsPage() {
                     ))}
                   </tr>
                 ))
-              : items.map((row) => (
+              : pageItems.map((row) => (
                   <tr key={row.id} className="border-t border-white/[0.06] align-top">
                     <td className="px-3 py-3 whitespace-nowrap text-[#cfe6ff]">
                       {formatDateTime(row.created_at)}
@@ -322,6 +327,7 @@ export default function AdminWriteOffsPage() {
             ) : null}
           </tbody>
         </table>
+        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Списаний" />
       </div>
     </div>
   )

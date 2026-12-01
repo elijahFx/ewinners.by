@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { FileText, RefreshCw } from 'lucide-react'
 import { api } from '../../api'
 import { DIRECTIONS, useDirection } from '../../DirectionContext'
+import Pagination from '../../ui/Pagination'
+import useUrlPagination from '../../ui/useUrlPagination'
 
 function localDate(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -57,6 +59,10 @@ export default function AdminActsPage() {
   }, [direction])
 
   const items = data?.items || []
+  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+    resetKey: data?.period?.label,
+  })
+
   const allSelected = items.length > 0 && items.every((item) => selected[item.companyId] !== false)
   const chosen = useMemo(
     () => items.filter((item) => selected[item.companyId] !== false),
@@ -266,7 +272,7 @@ export default function AdminActsPage() {
                 </tr>
               </thead>
               <tbody>
-                {items.map((item) => (
+                {pageItems.map((item) => (
                   <tr key={item.companyId} className="border-t border-white/[0.06] align-top">
                     <td className="px-3 py-3">
                       <input
@@ -299,6 +305,7 @@ export default function AdminActsPage() {
               </tbody>
             </table>
           </div>
+          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Клиентов" />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="text-sm text-[#9db8d4]">

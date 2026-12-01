@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../api'
 import { DIRECTIONS, useDirection } from '../../DirectionContext'
 import { statusLabel } from '../../statusLabels'
+import Pagination from '../../ui/Pagination'
+import useUrlPagination from '../../ui/useUrlPagination'
 
 const emptyForm = { companyId: '', name: '', description: '' }
 
@@ -16,6 +18,9 @@ export default function AdminProjectsPage() {
   const { direction } = useDirection()
   const directionLabel = DIRECTIONS.find((d) => d.code === direction)?.label || 'КЦ'
   const [items, setItems] = useState([])
+  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+    resetKey: direction,
+  })
   const [companies, setCompanies] = useState([])
   const [form, setForm] = useState(emptyForm)
 
@@ -191,7 +196,7 @@ export default function AdminProjectsPage() {
                 </tr>
               </thead>
               <tbody>
-                {items.map((p) => (
+                {pageItems.map((p) => (
                   <tr
                     key={p.id}
                     style={selected?.id === p.id ? { background: 'rgba(37, 141, 255, 0.12)' } : undefined}
@@ -224,6 +229,7 @@ export default function AdminProjectsPage() {
             </table>
             {!items.length && <div className="cab-empty">Проектов пока нет</div>}
           </div>
+          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Проектов" />
         </div>
 
         {selected ? (
