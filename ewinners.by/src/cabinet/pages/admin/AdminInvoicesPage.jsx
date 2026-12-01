@@ -48,9 +48,6 @@ export default function AdminInvoicesPage() {
   const { direction } = useDirection()
   const directionLabel = DIRECTIONS.find((d) => d.code === direction)?.label || 'КЦ'
   const [items, setItems] = useState([])
-  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(items, {
-    resetKey: queryString,
-  })
   const [companies, setCompanies] = useState([])
   const [directionAccounts, setDirectionAccounts] = useState([])
   const [status, setStatus] = useState('')
@@ -68,6 +65,10 @@ export default function AdminInvoicesPage() {
     if (q.trim()) p.set('q', q.trim())
     return p.toString()
   }, [direction, status, companyId, q])
+
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(items, {
+    resetKey: queryString,
+  })
 
   const directionByIban = useMemo(() => {
     const map = new Map()

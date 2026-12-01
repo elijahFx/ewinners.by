@@ -29,7 +29,7 @@ export default function Pagination({
 }) {
   // Скрываем блок только для коротких таблиц. Если пользователь выбрал
   // 60/100/150, селектор должен оставаться доступным даже на одной странице.
-  if (totalItems <= PER_PAGE_OPTIONS[0] && perPage === PER_PAGE_OPTIONS[0]) return null
+  if (totalItems <= PER_PAGE_OPTIONS[0]) return null
 
   const from = (page - 1) * perPage + 1
   const to = Math.min(page * perPage, totalItems)

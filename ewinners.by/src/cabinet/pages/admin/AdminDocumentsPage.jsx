@@ -50,9 +50,6 @@ const fieldClass =
 export default function AdminDocumentsPage() {
   const { direction } = useDirection()
   const [items, setItems] = useState([])
-  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(items, {
-    resetKey: queryString,
-  })
   const [companies, setCompanies] = useState([])
   const [type, setType] = useState('')
   const [companyId, setCompanyId] = useState('')
@@ -72,6 +69,10 @@ export default function AdminDocumentsPage() {
     if (to) p.set('to', to)
     return p.toString()
   }, [direction, type, companyId, q, from, to])
+
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(items, {
+    resetKey: queryString,
+  })
 
   // При смене направления фильтр по клиенту сбрасываем: в другом направлении
   // этого клиента может не быть.
