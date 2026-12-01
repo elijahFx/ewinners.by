@@ -14,7 +14,7 @@ function formatDate(value) {
 export default function TariffsPage() {
   const [items, setItems] = useState([])
   const [scope, setScope] = useState('project')
-  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(items, {
     resetKey: scope,
   })
 
@@ -79,7 +79,7 @@ export default function TariffsPage() {
             </div>
           )}
         </div>
-        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Тарифов" />
+        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onPerPageChange={setPerPage} onChange={setPage} label="Тарифов" />
       </div>
     </>
   )

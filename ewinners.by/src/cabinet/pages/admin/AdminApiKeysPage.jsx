@@ -12,7 +12,7 @@ export default function AdminApiKeysPage() {
   const [items, setItems] = useState([])
   const [busyId, setBusyId] = useState(null)
   const [revealed, setRevealed] = useState({})
-  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(items, {
     resetKey: direction,
   })
 
@@ -170,7 +170,7 @@ export default function AdminApiKeysPage() {
           </tbody>
         </table>
       </div>
-      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Клиентов" />
+      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onPerPageChange={setPerPage} onChange={setPage} label="Клиентов" />
     </div>
   )
 }

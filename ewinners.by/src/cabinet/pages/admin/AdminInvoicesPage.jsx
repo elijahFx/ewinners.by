@@ -48,7 +48,7 @@ export default function AdminInvoicesPage() {
   const { direction } = useDirection()
   const directionLabel = DIRECTIONS.find((d) => d.code === direction)?.label || 'КЦ'
   const [items, setItems] = useState([])
-  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(items, {
     resetKey: queryString,
   })
   const [companies, setCompanies] = useState([])
@@ -279,7 +279,7 @@ export default function AdminInvoicesPage() {
           </tbody>
         </table>
       </div>
-      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Счетов" />
+      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onPerPageChange={setPerPage} onChange={setPage} label="Счетов" />
     </div>
   )
 }

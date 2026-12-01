@@ -50,7 +50,7 @@ const fieldClass =
 export default function AdminDocumentsPage() {
   const { direction } = useDirection()
   const [items, setItems] = useState([])
-  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(items, {
     resetKey: queryString,
   })
   const [companies, setCompanies] = useState([])
@@ -282,7 +282,7 @@ export default function AdminDocumentsPage() {
           ) : null}
           {loading ? <div className="cab-empty">Загрузка…</div> : null}
         </div>
-        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Документов" />
+        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onPerPageChange={setPerPage} onChange={setPage} label="Документов" />
       </div>
     </div>
   )

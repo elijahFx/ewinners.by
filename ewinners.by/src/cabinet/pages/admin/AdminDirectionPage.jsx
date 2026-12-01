@@ -1037,6 +1037,7 @@ export default function AdminDirectionPage() {
           totalPages={movementsPagination.totalPages}
           totalItems={movementsPagination.totalItems}
           perPage={movementsPagination.perPage}
+          onPerPageChange={movementsPagination.setPerPage}
           onChange={movementsPagination.setPage}
           label="Операций"
         />
@@ -1174,6 +1175,7 @@ export default function AdminDirectionPage() {
           totalPages={invoicesPagination.totalPages}
           totalItems={invoicesPagination.totalItems}
           perPage={invoicesPagination.perPage}
+          onPerPageChange={invoicesPagination.setPerPage}
           onChange={invoicesPagination.setPage}
           label="Счетов"
         />

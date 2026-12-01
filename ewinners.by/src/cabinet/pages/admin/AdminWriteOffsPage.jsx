@@ -52,7 +52,7 @@ export default function AdminWriteOffsPage() {
   })
   const [debouncedQ, setDebouncedQ] = useState('')
   const [items, setItems] = useState([])
-  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(items, {
     resetKey: `${filters.from}|${filters.to}|${filters.q}|${filters.companyId}`,
   })
   const [totals, setTotals] = useState(null)
@@ -328,7 +328,7 @@ export default function AdminWriteOffsPage() {
           </tbody>
         </table>
       </div>
-      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Списаний" />
+      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onPerPageChange={setPerPage} onChange={setPage} label="Списаний" />
     </div>
   )
 }

@@ -324,7 +324,7 @@ export default function AdminReconciliationPage() {
                     ))}
                   </tbody>
                 </table>
-                <Pagination page={blockedPagination.page} totalPages={blockedPagination.totalPages} totalItems={blockedPagination.totalItems} perPage={blockedPagination.perPage} onChange={blockedPagination.setPage} label="Клиентов" />
+                <Pagination page={blockedPagination.page} totalPages={blockedPagination.totalPages} totalItems={blockedPagination.totalItems} perPage={blockedPagination.perPage} onPerPageChange={blockedPagination.setPerPage} onChange={blockedPagination.setPage} label="Клиентов" />
               </div>
               {blockedProjects.length > 0 && (
                 <div className="border-t border-[#1e4a73] px-4 py-3 text-xs text-[#9db8d4]">
@@ -406,7 +406,7 @@ export default function AdminReconciliationPage() {
                     ))}
                   </tbody>
                 </table>
-                <Pagination page={pendingPagination.page} totalPages={pendingPagination.totalPages} totalItems={pendingPagination.totalItems} perPage={pendingPagination.perPage} onChange={pendingPagination.setPage} label="Заказов" />
+                <Pagination page={pendingPagination.page} totalPages={pendingPagination.totalPages} totalItems={pendingPagination.totalItems} perPage={pendingPagination.perPage} onPerPageChange={pendingPagination.setPerPage} onChange={pendingPagination.setPage} label="Заказов" />
               </div>
             </div>
           )}
@@ -469,7 +469,7 @@ export default function AdminReconciliationPage() {
                     ))}
                   </tbody>
                 </table>
-                <Pagination page={byCompanyPagination.page} totalPages={byCompanyPagination.totalPages} totalItems={byCompanyPagination.totalItems} perPage={byCompanyPagination.perPage} onChange={byCompanyPagination.setPage} label="Клиентов" />
+                <Pagination page={byCompanyPagination.page} totalPages={byCompanyPagination.totalPages} totalItems={byCompanyPagination.totalItems} perPage={byCompanyPagination.perPage} onPerPageChange={byCompanyPagination.setPerPage} onChange={byCompanyPagination.setPage} label="Клиентов" />
               </div>
 
               <details className="overflow-hidden rounded-2xl border border-[#2a5f8f] bg-[#0b1f3a]">
@@ -511,7 +511,7 @@ export default function AdminReconciliationPage() {
                       ))}
                     </tbody>
                   </table>
-                  <Pagination page={missingPagination.page} totalPages={missingPagination.totalPages} totalItems={missingPagination.totalItems} perPage={missingPagination.perPage} onChange={missingPagination.setPage} label="Заказов" />
+                  <Pagination page={missingPagination.page} totalPages={missingPagination.totalPages} totalItems={missingPagination.totalItems} perPage={missingPagination.perPage} onPerPageChange={missingPagination.setPerPage} onChange={missingPagination.setPage} label="Заказов" />
                 </div>
               </details>
                 </>

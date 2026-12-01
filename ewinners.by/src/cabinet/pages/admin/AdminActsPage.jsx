@@ -59,7 +59,7 @@ export default function AdminActsPage() {
   }, [direction])
 
   const items = data?.items || []
-  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(items, {
     resetKey: data?.period?.label,
   })
 
@@ -305,7 +305,7 @@ export default function AdminActsPage() {
               </tbody>
             </table>
           </div>
-          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Клиентов" />
+          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onPerPageChange={setPerPage} onChange={setPage} label="Клиентов" />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="text-sm text-[#9db8d4]">

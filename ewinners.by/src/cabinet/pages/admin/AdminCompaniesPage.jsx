@@ -144,7 +144,7 @@ export default function AdminCompaniesPage({ readOnly = false }) {
     });
   }, [items, filters]);
 
-  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(visible, {
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(visible, {
     resetKey: JSON.stringify(filters),
   });
 
@@ -605,7 +605,7 @@ export default function AdminCompaniesPage({ readOnly = false }) {
               </tbody>
             </table>
           </div>
-          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Клиентов" />
+          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onPerPageChange={setPerPage} onChange={setPage} label="Клиентов" />
         </div>
       </div>
 

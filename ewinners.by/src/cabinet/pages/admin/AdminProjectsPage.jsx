@@ -18,7 +18,7 @@ export default function AdminProjectsPage() {
   const { direction } = useDirection()
   const directionLabel = DIRECTIONS.find((d) => d.code === direction)?.label || 'КЦ'
   const [items, setItems] = useState([])
-  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(items, {
     resetKey: direction,
   })
   const [companies, setCompanies] = useState([])
@@ -229,7 +229,7 @@ export default function AdminProjectsPage() {
             </table>
             {!items.length && <div className="cab-empty">Проектов пока нет</div>}
           </div>
-          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Проектов" />
+          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onPerPageChange={setPerPage} onChange={setPage} label="Проектов" />
         </div>
 
         {selected ? (

@@ -16,7 +16,7 @@ export default function InvoicesPage() {
   const [amount, setAmount] = useState('1000')
   const [busy, setBusy] = useState(false)
   const [emailTarget, setEmailTarget] = useState(null)
-  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(items, {
     resetKey: company?.id,
   })
 
@@ -119,7 +119,7 @@ export default function InvoicesPage() {
             </table>
             {!items.length && <div className="cab-empty">Счетов пока нет</div>}
           </div>
-          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Счетов" />
+          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onPerPageChange={setPerPage} onChange={setPage} label="Счетов" />
         </div>
       </div>
 

@@ -304,7 +304,7 @@ export default function AdminBankingPage() {
     () => (tab === 'statement' ? items : items.filter((row) => row.direction === tab)),
     [items, tab],
   )
-  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(visibleItems, {
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(visibleItems, {
     resetKey: `${queryString}|${tab}`,
   })
 
@@ -605,7 +605,7 @@ export default function AdminBankingPage() {
           </tbody>
         </table>
       </div>
-      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Операций" />
+      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onPerPageChange={setPerPage} onChange={setPage} label="Операций" />
     </div>
   )
 }

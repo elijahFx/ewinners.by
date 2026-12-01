@@ -64,7 +64,7 @@ export default function OperationsPage() {
   const [error, setError] = useState('')
   const [detailBusy, setDetailBusy] = useState(false)
   const [detailMessage, setDetailMessage] = useState('')
-  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(items, {
     resetKey: `${filters.from}|${filters.to}|${filters.type}`,
   })
 
@@ -350,7 +350,7 @@ export default function OperationsPage() {
             <div className="cab-empty">За выбранный период операций нет</div>
           )}
         </div>
-        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Операций" />
+        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onPerPageChange={setPerPage} onChange={setPage} label="Операций" />
       </div>
     </>
   )

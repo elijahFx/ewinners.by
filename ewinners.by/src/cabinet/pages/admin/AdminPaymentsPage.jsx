@@ -18,7 +18,7 @@ export default function AdminPaymentsPage() {
   const [companies, setCompanies] = useState([])
   const [invoices, setInvoices] = useState([])
   const [form, setForm] = useState(emptyForm)
-  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items)
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(items)
 
   async function load() {
     const [payments, comps, inv] = await Promise.all([
@@ -237,7 +237,7 @@ export default function AdminPaymentsPage() {
               </tbody>
             </table>
           </div>
-          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Платежей" />
+          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onPerPageChange={setPerPage} onChange={setPage} label="Платежей" />
         </div>
       </div>
     </>

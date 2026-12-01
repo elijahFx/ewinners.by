@@ -55,7 +55,7 @@ export default function DirectionClientsPage() {
     )
   }, [items, search])
 
-  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(visible, {
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(visible, {
     resetKey: search,
   });
 
@@ -125,7 +125,7 @@ export default function DirectionClientsPage() {
             </tbody>
           </table>
         </div>
-        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Клиентов" />
+        <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onPerPageChange={setPerPage} onChange={setPage} label="Клиентов" />
       </div>
     </>
   )

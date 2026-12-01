@@ -1,5 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
+const PER_PAGE_OPTIONS = [40, 60, 100, 150]
+
 function pageNumbers(page, totalPages) {
   if (totalPages <= 7) {
     return Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -20,18 +22,41 @@ export default function Pagination({
   totalPages,
   totalItems,
   perPage = 40,
+  perPageOptions = PER_PAGE_OPTIONS,
   onChange,
+  onPerPageChange,
   label = 'Строк',
 }) {
-  if (totalItems <= perPage) return null
+  // Скрываем блок только для коротких таблиц. Если пользователь выбрал
+  // 60/100/150, селектор должен оставаться доступным даже на одной странице.
+  if (totalItems <= PER_PAGE_OPTIONS[0] && perPage === PER_PAGE_OPTIONS[0]) return null
 
   const from = (page - 1) * perPage + 1
   const to = Math.min(page * perPage, totalItems)
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-1 py-3 text-xs text-[#9db8d4]">
-      <div>
-        {label} {from}–{to} из {totalItems}
+      <div className="flex flex-wrap items-center gap-3">
+        <span>
+          {label} {from}–{to} из {totalItems}
+        </span>
+        {onPerPageChange ? (
+          <label className="flex items-center gap-2">
+            <span>На странице</span>
+            <select
+              className="cab-select"
+              style={{ minHeight: 32, padding: '0 8px' }}
+              value={perPage}
+              onChange={(e) => onPerPageChange(Number(e.target.value))}
+            >
+              {perPageOptions.map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
       </div>
       <div className="flex flex-wrap items-center gap-1">
         <button

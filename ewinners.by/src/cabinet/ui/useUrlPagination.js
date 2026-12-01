@@ -1,18 +1,28 @@
 import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
+/** Сколько строк можно показать на одной странице. */
+export const PER_PAGE_OPTIONS = [40, 60, 100, 150]
+export const DEFAULT_PER_PAGE = 40
+
 /**
- * Пагинация списка с сохранением страницы в URL.
+ * Пагинация списка с сохранением страницы и размера страницы в URL.
  *
- * Одна страница — 40 строк. Параметр можно задать свой (`page`, `invoicesPage`
- * и т.п.), чтобы на странице с несколькими таблицами они не конфликтовали.
+ * По умолчанию — 40 строк. Параметры можно задать свои (`page`/`perPage`,
+ * `invoicesPage`/`invoicesPerPage` и т.п.), чтобы на странице с несколькими
+ * таблицами они не конфликтовали.
  */
 export default function useUrlPagination(
   items,
-  { param = 'page', perPage = 40, resetKey } = {},
+  { param = 'page', perPage: defaultPerPage = DEFAULT_PER_PAGE, resetKey } = {},
 ) {
   const [searchParams, setSearchParams] = useSearchParams()
+  const perPageParam =
+    param === 'page' ? 'perPage' : `${param.replace(/Page$/, '')}PerPage`
+
   const totalItems = items.length
+  const rawPerPage = Number(searchParams.get(perPageParam))
+  const perPage = PER_PAGE_OPTIONS.includes(rawPerPage) ? rawPerPage : defaultPerPage
   const totalPages = Math.max(1, Math.ceil(totalItems / perPage))
   const rawPage = Number(searchParams.get(param))
   const requestedPage = Number.isFinite(rawPage) && rawPage > 0 ? Math.trunc(rawPage) : 1
@@ -29,6 +39,19 @@ export default function useUrlPagination(
     setSearchParams(nextParams, { replace: true })
   }
 
+  function setPerPage(nextPerPage) {
+    const next = PER_PAGE_OPTIONS.includes(Number(nextPerPage))
+      ? Number(nextPerPage)
+      : DEFAULT_PER_PAGE
+    const nextParams = new URLSearchParams(searchParams)
+    // 40 — значение по умолчанию, его в URL не дублируем.
+    if (next === DEFAULT_PER_PAGE) nextParams.delete(perPageParam)
+    else nextParams.set(perPageParam, String(next))
+    // При смене размера страницы всегда возвращаемся на первую.
+    nextParams.delete(param)
+    setSearchParams(nextParams, { replace: true })
+  }
+
   // Страница из URL может стать больше количества страниц после фильтрации.
   useEffect(() => {
     if (requestedPage > totalPages || searchParams.get(param) === '0') {
@@ -36,6 +59,14 @@ export default function useUrlPagination(
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestedPage, totalPages, param])
+
+  // Невалидный размер страницы в URL приводим к значению по умолчанию.
+  useEffect(() => {
+    if (searchParams.get(perPageParam) && !PER_PAGE_OPTIONS.includes(rawPerPage)) {
+      setPerPage(DEFAULT_PER_PAGE)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rawPerPage, perPageParam])
 
   // При смене фильтра/поиска возвращаемся на первую страницу.
   useEffect(() => {
@@ -60,6 +91,8 @@ export default function useUrlPagination(
     totalPages,
     totalItems,
     perPage,
+    perPageOptions: PER_PAGE_OPTIONS,
     setPage,
+    setPerPage,
   }
 }

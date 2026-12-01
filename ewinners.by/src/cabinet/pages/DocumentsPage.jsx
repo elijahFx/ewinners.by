@@ -52,7 +52,7 @@ export default function DocumentsPage() {
   const [actBusy, setActBusy] = useState(false)
   const tableWrapRef = useRef(null)
   useHorizontalWheel(tableWrapRef)
-  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(items, {
     resetKey: `${from}|${to}`,
   })
 
@@ -369,6 +369,7 @@ export default function DocumentsPage() {
           totalPages={totalPages}
           totalItems={totalItems}
           perPage={perPage}
+          onPerPageChange={setPerPage}
           onChange={setPage}
           label="Документов"
         />

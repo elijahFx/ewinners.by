@@ -66,7 +66,7 @@ export default function ClientWriteOffsPage() {
   const [preset, setPreset] = useState('month')
   const [debouncedQ, setDebouncedQ] = useState('')
   const [items, setItems] = useState([])
-  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(items, {
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(items, {
     resetKey: `${filters.from}|${filters.to}|${filters.q}|${filters.type}|${filters.source}`,
   })
   const [totals, setTotals] = useState(null)
@@ -393,7 +393,7 @@ export default function ClientWriteOffsPage() {
           </tbody>
         </table>
       </div>
-      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Операций" />
+      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onPerPageChange={setPerPage} onChange={setPage} label="Операций" />
     </div>
   )
 }

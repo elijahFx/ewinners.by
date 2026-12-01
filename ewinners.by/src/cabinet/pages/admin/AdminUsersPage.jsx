@@ -196,7 +196,7 @@ export default function AdminUsersPage() {
     });
   }, [items, filters]);
 
-  const { page, pageItems, totalPages, totalItems, perPage, setPage } = useUrlPagination(visible, {
+  const { page, pageItems, totalPages, totalItems, perPage, setPage, setPerPage } = useUrlPagination(visible, {
     resetKey: JSON.stringify(filters),
   });
   const [avatarUser, setAvatarUser] = useState(null)
@@ -866,7 +866,7 @@ export default function AdminUsersPage() {
           </tbody>
         </table>
       </div>
-      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onChange={setPage} label="Пользователей" />
+      <Pagination page={page} totalPages={totalPages} totalItems={totalItems} perPage={perPage} onPerPageChange={setPerPage} onChange={setPage} label="Пользователей" />
 
       <AvatarEditorModal
         open={Boolean(avatarUser)}
