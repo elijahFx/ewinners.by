@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Download, Eye, FileText } from 'lucide-react'
 import { api, apiDownload, apiOpen } from '../../api'
 import { useDirection } from '../../DirectionContext'
@@ -7,6 +7,7 @@ import Button from '../../ui/Button'
 import SearchField from '../../ui/SearchField'
 import Pagination from '../../ui/Pagination'
 import useUrlPagination from '../../ui/useUrlPagination'
+import useHorizontalWheel from '../../ui/useHorizontalWheel'
 
 const TYPE_LABEL = {
   invoice: 'Счёт',
@@ -58,6 +59,8 @@ export default function AdminDocumentsPage() {
   const [to, setTo] = useState(todayIso)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const tableWrapRef = useRef(null)
+  useHorizontalWheel(tableWrapRef)
 
   const queryString = useMemo(() => {
     const p = new URLSearchParams()
@@ -200,7 +203,7 @@ export default function AdminDocumentsPage() {
       {error ? <div className="cab-alert">{error}</div> : null}
 
       <div className="cab-card">
-        <div className="cab-table-wrap">
+        <div className="cab-table-wrap" ref={tableWrapRef}>
           <table className="cab-table">
             <thead>
               <tr>
