@@ -33,6 +33,23 @@ const SIDEBAR_MAX = 420
 const SIDEBAR_DEFAULT = 220
 const SIDEBAR_STORAGE_KEY = 'ew_sidebar_width'
 
+// В направлении HR у админа остаются только обзор, рабочее место, банкинг
+// и клиенты этого направления. Остальные разделы живут в КЦ/Digital.
+const HR_ALLOWED_PATHS = [
+  '/cabinet/admin',
+  '/cabinet/admin/banking',
+  '/cabinet/admin/companies',
+  '/cabinet/admin/direction/hr',
+  '/account/security',
+]
+
+function isHrAllowedPath(pathname) {
+  const path = String(pathname || '').replace(/\/+$/, '') || '/'
+  return HR_ALLOWED_PATHS.some(
+    (allowed) => path === allowed || (allowed !== '/cabinet/admin' && path.startsWith(`${allowed}/`)),
+  )
+}
+
 function readSidebarWidth() {
   try {
     const saved = Number(localStorage.getItem(SIDEBAR_STORAGE_KEY))
@@ -97,9 +114,23 @@ export default function CabinetLayout() {
     if (!allowed) navigate('/cabinet/admin/direction/hr', { replace: true })
   }, [isHr, location.pathname, navigate])
 
+  // Админ в направлении HR не должен попадать в разделы КЦ по прямой ссылке.
+  useEffect(() => {
+    if (isHr || !isStaff || effectiveDirection !== 'hr') return
+    if (!isHrAllowedPath(location.pathname)) {
+      navigate('/cabinet/admin/direction/hr', { replace: true })
+    }
+  }, [isHr, isStaff, effectiveDirection, location.pathname, navigate])
+
   function pickDirection(code) {
     applyDirection(code)
     if (isHr) {
+      navigate('/cabinet/admin/direction/hr')
+      return
+    }
+    // В HR у админа только свой набор разделов. Если он был, например,
+    // в «Счетах» КЦ и переключился на HR — уводим на рабочее место HR.
+    if (code === 'hr' && isStaff && !isHrAllowedPath(location.pathname)) {
       navigate('/cabinet/admin/direction/hr')
       return
     }
@@ -202,9 +233,22 @@ export default function CabinetLayout() {
     { to: '/cabinet/admin/direction/hr', label: 'Рабочее место', icon: Building2 },
   ]
 
-  // В HR/Digital раньше скрывали глобальные разделы КЦ. Теперь админ-панель
-  // одна, но каждый раздел показывает данные выбранного направления.
-  const links = isHr ? hrLinks : isStaff ? adminLinks : clientLinks
+  const hrAdminLinks = [
+    { to: '/cabinet/admin', end: true, label: 'Админ-обзор', icon: Shield },
+    { to: '/cabinet/admin/direction/hr', label: 'Рабочее место', icon: Building2 },
+    { to: '/cabinet/admin/banking', label: 'Банкинг', icon: Landmark },
+    { to: '/cabinet/admin/companies', label: 'Клиенты', icon: Building2 },
+  ]
+
+  // HR-сотруднику — только его рабочее место. Админу в HR — обзор, рабочее
+  // место, банкинг и клиенты HR. В КЦ/Digital остаётся полная админка.
+  const links = isHr
+    ? hrLinks
+    : isStaff
+      ? effectiveDirection === 'hr'
+        ? hrAdminLinks
+        : adminLinks
+      : clientLinks
 
   // Счётчик непрочитанных писем для бейджа в меню
   useEffect(() => {
