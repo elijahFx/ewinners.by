@@ -412,6 +412,13 @@ async function debitService({
   return { ...result, amount, serviceCode: service.code, orderId };
 }
 
+/** Подпись заказа для списания: сначала номер клиента, иначе внутренний id. */
+function orderCommentLabel(details, orderId) {
+  const clientOrderNumber = String(details?.clientOrderNumber || '').trim();
+  return clientOrderNumber
+    ? `Заказ клиента №${clientOrderNumber}`
+    : `SalesRender заказ #${orderId}`;
+}
 /**
  * Process SalesRender order webhook for one company.
  *
@@ -467,6 +474,7 @@ export async function processSalesRenderDelivered({
   const details = extractOrderDetails(payload);
 
   const charges = [];
+  const orderLabel = orderCommentLabel(details, orderId);
   let usedProjectId = projectId;
 
   // 1. «Принят» — базовый тариф за обзвон.
@@ -505,7 +513,7 @@ export async function processSalesRenderDelivered({
         .filter(Boolean)
         .join('+');
       const commentText =
-        `SalesRender заказ #${orderId}: обзвон` +
+        `${orderLabel}: обзвон` +
         (crossLabel ? ` (${crossLabel})` : ' (без апс/кросс)');
 
       // Если заказ уже в пограничной зоне — не списываем повторно: очередь
@@ -603,7 +611,7 @@ export async function processSalesRenderDelivered({
           ).tariff;
 
           if (addOn) {
-            const addComment = `SalesRender заказ #${orderId}: выкуп (вручено)`;
+            const addComment = `${orderLabel}: выкуп (вручено)`;
             const pending = await pendingByEvent(addEventId);
             if (pending) {
               charges.push({

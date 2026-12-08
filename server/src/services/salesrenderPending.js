@@ -111,7 +111,11 @@ export async function queuePendingCharge({
       employee_name: employeeName || null,
       comment:
         comment ||
-        `SalesRender заказ #${order}: ${kind === 'delivered' ? 'выкуп' : 'обзвон'} (пограничная зона)`,
+        `${
+          String(details?.clientOrderNumber || '').trim()
+            ? `Заказ клиента №${String(details.clientOrderNumber).trim()}`
+            : `SalesRender заказ #${order}`
+        }: ${kind === 'delivered' ? 'выкуп' : 'обзвон'} (пограничная зона)`,
       payload: payload ? JSON.stringify(payload) : null,
       details: details ? JSON.stringify(details) : null,
       last_error: null,
