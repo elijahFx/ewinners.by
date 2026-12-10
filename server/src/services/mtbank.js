@@ -198,7 +198,7 @@ function isRetryableTransportError(message) {
  * хотя следующий проходит. Повторяем только временные ошибки; для POST
  * используем один и тот же x-idempotency-key, чтобы банк не создал дубль.
  */
-export async function mtbankRequestRetry(options = {}, attempts = 3) {
+export async function mtbankRequestRetry(options = {}, attempts = 4) {
   const headers = { ...(options.headers || {}) };
   const hasIdempotencyKey = Object.keys(headers).some(
     (key) => key.toLowerCase() === 'x-idempotency-key',
@@ -209,7 +209,7 @@ export async function mtbankRequestRetry(options = {}, attempts = 3) {
   let lastError = null;
 
   for (let attempt = 0; attempt < attempts; attempt += 1) {
-    if (attempt > 0) await sleep(500 * attempt);
+    if (attempt > 0) await sleep(750 * 2 ** (attempt - 1));
     try {
       const result = await mtbankRequest({ ...options, headers });
       if (!RETRYABLE_HTTP.has(Number(result.status))) return result;
@@ -362,6 +362,12 @@ function mapAccount(raw, fallbackIban, consentId = null) {
   };
 }
 
+
+// Список счетов меняется редко, а MTBank периодически отдаёт 500 на один
+// из consentId. Кэш не даёт странице «Банкинг» падать из-за разового сбоя.
+const ACCOUNTS_STALE_MS = 30 * 60_000;
+let accountsCache = null;
+
 /**
  * Счета по всем согласиям сразу.
  *
@@ -405,11 +411,19 @@ export async function listAccounts() {
   });
 
   if (!unique.length) {
+    if (accountsCache && Date.now() - accountsCache.at < ACCOUNTS_STALE_MS) {
+      console.warn(
+        '[mtbank] счета временно недоступны, отдаю кэш:',
+        errors.join('; ') || 'нет ответа',
+      );
+      return accountsCache.accounts;
+    }
     throw new Error(errors[0] || 'MTBank: не удалось получить счета ни по одному согласию');
   }
   if (errors.length) {
     console.warn('[mtbank] часть согласий недоступна:', errors.join('; '));
   }
+  accountsCache = { at: Date.now(), accounts: unique };
   return unique;
 }
 
@@ -979,11 +993,19 @@ export async function fetchMtbankStatement({ from, to, refresh = false, iban } =
   let rawTxs;
   if (txsResult.status === 'fulfilled') {
     rawTxs = txsResult.value;
-  } else if (!useStatements) {
-    // Fallback to the async statements flow used by some BY banks
-    rawTxs = await fetchViaStatements(accountId, dateFrom, dateTo, consentId);
   } else {
-    throw txsResult.reason;
+    // Если один способ выписки упал (в т.ч. 500 на стороне банка), пробуем
+    // второй: transactions ↔ statements. Это спасает при сбоях одного API.
+    const fallback = useStatements ? fetchViaTransactions : fetchViaStatements;
+    try {
+      rawTxs = await fallback(accountId, dateFrom, dateTo, consentId);
+    } catch (fallbackError) {
+      console.warn(
+        '[mtbank] резервный способ выписки не сработал:',
+        fallbackError?.message || fallbackError,
+      );
+      throw txsResult.reason;
+    }
   }
 
   const movements = filterMovementsByPeriod(
